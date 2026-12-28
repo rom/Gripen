@@ -7,6 +7,7 @@ import { building, buildingMesh } from '../gfx/buildings.js';
 import { ship, wagon, burnt } from '../gfx/ships.js';
 import { bakeSoldier } from '../gfx/human.js';
 import { UNITS, DIFFS } from './units.js';
+import { UA } from './missions.js';
 import { ARMS, VARIANTS, SLOTS, stationsOf } from './arms.js';
 import { wrap, GRAV } from './flight.js';
 import { airMixin } from './air.js';
@@ -68,7 +69,7 @@ export class Battle {
   }
   deckAt(u) { let b = null, m = 60; for (const q of this.world.roadList) for (const p of q.pts) { const d = Math.hypot(p.x - u.x, p.z - u.z); if (d < m) { m = d; b = p.y + 0.8; } } return b; }
   pools() {
-    const need = new Set(); for (const s of this.mission.units) for (const t of [].concat(s.u)) if (UNITS[t].cl === 'foot' || HELO.has(t)) need.add(s.side === 'f' ? 'f' : 'e'); this.foot = {}; const ua = ['donbas', 'crimea'].includes(this.mission.c);
+    const need = new Set(); for (const s of this.mission.units) for (const t of [].concat(s.u)) if (UNITS[t].cl === 'foot' || HELO.has(t)) need.add(s.side === 'f' ? 'f' : 'e'); this.foot = {}; const ua = UA.includes(this.mission.c);
     for (const k of need) { const t = k === 'f' ? (ua ? 'soldier_ukraine' : 'soldier_nato') : 'soldier_ru'; if (!pools.has(t)) pools.set(t, [bakeSoldier(t, FRAMES), bakeSoldier(t, LAUNCH)]); const mat = this.footMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, envMapIntensity: 0.6 }); this.foot[k] = pools.get(t).map((l) => l.map((g) => { const m = new THREE.InstancedMesh(g, mat, 90); m.castShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); return m; })); }
   }
   // --- helpers --------------------------------------------------------------------

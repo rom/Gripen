@@ -21,5 +21,5 @@ export const server = { version: '', unlockAll: false, demo: false, demoAfter: 6
 export async function loadServer() {
   let had = {}; try { had = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* corrupt */ }
   try { const c = await fetch('api/config').then((r) => (r.ok ? r.json() : {})); Object.assign(server, c); for (const [a, b] of [['theme', 'theme'], ['difficulty', 'difficulty'], ['quality', 'quality']]) if (c[a] && had[b] === undefined) settings[b] = c[a]; } catch { /* offline */ }
-  if (!had.lang) { const l = server.language && server.language !== 'auto' ? server.language : navigator.language || 'en'; settings.lang = l.toLowerCase().startsWith('sv') ? 'sv' : 'en'; }
+  if (!had.lang) { const l = server.language && server.language !== 'auto' ? server.language : navigator.language || 'en'; settings.lang = ['sv', 'uk'].find((x) => l.toLowerCase().startsWith(x)) || 'en'; }
 }

@@ -50,7 +50,7 @@ export class Backdrop {
     const app = this.app, { X, Y, Z } = this, v = settings.variant, F = this.film = new Film({ scene: this.scene, world: this.world, stage: this.stage, app, cam: this.cam, jet: { pos: V(X, 900, Z), hdg: 0.6 }, load0: legal(PRESETS.swing, v), o: { country: this.country, variant: v }, m: { start: {} } }), w = (x, y, z) => [X + x, Y + y, Z + z], L = (a, b, k) => a.map((q, i) => lerp(q, b[i], k)), P = this.pilot, C = this.chief, tick = (t, dt) => { this.jet.update(dt, { gear: 1 }); for (const q of this.cast) q.update(dt); }; this.show(null); audio.play('menu', 3);
     const set = cabin(this.country === 'se' ? 'controller' : 'controller_nato', this.world.chart, this.scene.environment);
     await F.run([
-      { ...F.flyby(X - 60, Z - 330, PI / 2 + 0.12, 6, { sp: 130, roll: 0.9 }), line: 'intro1', title: ['Gripen', 'Gripen'] },
+      { ...F.flyby(X - 60, Z - 330, PI / 2 + 0.12, 6, { sp: 130, roll: 0.9 }), line: 'intro1', title: ['Gripen', 'Gripen', 'Gripen'] },
       { d: 5.5, line: 'intro2', up: tick, cam: (t, k) => [...L(w(2.6, 0.95, 11.6), w(6.6, 1.5, 11.2), k), ...L(w(-1.0, 1.5, 4), w(3, 1.6, 5), k), 40] },
       { d: 4.6, start: () => { C.talking = 0.8; P.play('helmet'); }, up: tick, cam: (t, k) => [...L(w(5.6, 1.62, 11.0), w(5.2, 1.6, 10.8), k), ...w(4.8, 1.56, 8.8), 32, 0.5] },
       { d: 5, set, line: 'intro3', start: () => { set.who.talking = 0; }, cam: (t, k) => [...L([1.25, 1.45, -0.7], [0.75, 1.42, -0.75], k), 0.02, 1.34, -0.1, 42, 0.4] },

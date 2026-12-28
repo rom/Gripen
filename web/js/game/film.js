@@ -8,7 +8,7 @@ import { cabin, room } from '../gfx/sets.js';
 import { VARIANTS } from './arms.js';
 import { LINES } from './radio.js';
 import { CAMPAIGNS } from './missions.js';
-import { pick } from '../core/i18n.js';
+import { pick, langIx } from '../core/i18n.js';
 import { settings } from '../core/settings.js';
 import { audio } from '../core/audio.js';
 
@@ -27,7 +27,7 @@ export class Film {
   // the aircraft of the sortie stand still in the air during a film: nobody may fly through them
   still(on) { const B = this.g.battle; if (on) { this.hidden = []; for (const o of [this.g.plane?.group, ...(B?.units || []).filter((u) => u.K.cl === 'air').map((u) => u.mesh)]) if (o?.visible) { o.visible = false; this.hidden.push(o); } } else { for (const o of this.hidden || []) o.visible = true; this.hidden = []; } }
   next() {
-    this.shots[this.i]?.end?.(); this.i++; const s = this.shots[this.i]; if (!s) return this.stop(); this.t = this.k = 0; s.start?.(); this.stageScene = s.set?.scene || null; const L = s.line && LINES[s.line], n = L ? audio.variant(s.line) : 0, text = L ? L[settings.lang === 'sv' ? 2 : 1][n] : ''; if (s.set) s.who ||= s.set.who;
+    this.shots[this.i]?.end?.(); this.i++; const s = this.shots[this.i]; if (!s) return this.stop(); this.t = this.k = 0; s.start?.(); this.stageScene = s.set?.scene || null; const L = s.line && LINES[s.line], n = L ? audio.variant(s.line) : 0, text = L ? L[langIx() + 1][n] : ''; if (s.set) s.who ||= s.set.who;
     this.g.app.caption?.(s.title ? pick(s.title) : '', text, s.sub ? pick(s.sub) : ''); if (L) { this.talkEnd = 0.8 + text.length * 0.062; s.d = Math.max(s.d, this.talkEnd + 0.7); audio.speak([`${s.line}-${n}`], { urgent: 1 }).then((d) => { if (d && this.shots[this.i] === s) { this.talkEnd = d; s.d = Math.max(s.d, d + 0.6); } }); } else this.talkEnd = 0; this.cut = true; this.g.stage.fade = this.i ? 0.35 : 1; this.g.stage.fadeTo = 0;
   }
   skip() { if (this.on && this.t > 0.25) { this.i = this.shots.length; audio.hush(); this.stop(); } }
@@ -72,7 +72,7 @@ export class Film {
   spot(x) { const q = this.world.roadList[0].pts, W = this.world, wood = (c) => { let m = 0; for (const [a, b] of [[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90], [50, 200], [-50, -200], [200, 50], [-200, -50]]) m += W.wood(c.x + a, c.z + b); return m; }, cost = (c) => Math.abs(c.x - x) + wood(c) * 1500, p = q.reduce((m, c, k) => { if (k % 4 && q.length > 40) return m; const v = cost(c); return !m || v < m.v ? { v, c } : m; }, null).c, i = q.indexOf(p), n = q[Math.min(q.length - 1, i + 1)], yaw = Math.atan2(n.x - p.x, n.z - p.z); return { x: p.x + Math.cos(yaw) * -9, z: p.z + Math.sin(yaw) * 9, rx: p.x, rz: p.z, yaw }; }
   unitShot(u, d, o = {}) { const seen = u.mesh?.visible; o = { ...o, start: () => { if (seen) u.mesh.visible = true; }, end: () => { if (u.K.cl === 'air') u.mesh.visible = false; } }; const r = u.K.big ? 34 : clamp((u.rad || 5) * 2.3, 9, 130); return { d, cam: (t, k) => { const q = u.yaw + 0.7 - k * 0.45, e = u.K.cl === 'air' ? 3 : u.K.cl === 'sea' ? 8 : 1.6; return [u.x + Math.sin(q) * r * lerp(1.15, 0.9, k), u.y + e + k, u.z + Math.cos(q) * r * lerp(1.15, 0.9, k), u.x, u.y + (u.K.cl === 'air' ? 0.5 : u.h * 0.45), u.z, 42]; }, ...o }; }
   opening() {
-    const g = this.g, m = g.m, B = g.battle, c = g.o.country, C = CAMPAIGNS[m.c], first = m.n === 1, title = { title: m.title, sub: [C.op[0], C.op[1]] }, S = [], U = B.units, env = this.scene.environment, chart = this.world.chart, aew = U.find((u) => u.K.aew), jt = U.find((u) => u.type === 'jtac') || U.find((u) => u.side === 'f' && u.K.cl === 'ground'), en = U.find((u) => u.side === 'e' && ['ground', 'sea', 'rail'].includes(u.K.cl) && u.K.pts > 40) || U.find((u) => u.side === 'e' && u.jet) || U.find((u) => u.side === 'e' && u.mesh);
+    const g = this.g, m = g.m, B = g.battle, c = g.o.country, C = CAMPAIGNS[m.c], first = m.n === 1, title = { title: m.title, sub: C.op }, S = [], U = B.units, env = this.scene.environment, chart = this.world.chart, aew = U.find((u) => u.K.aew), jt = U.find((u) => u.type === 'jtac') || U.find((u) => u.side === 'f' && u.K.cl === 'ground'), en = U.find((u) => u.side === 'e' && ['ground', 'sea', 'rail'].includes(u.K.cl) && u.K.pts > 40) || U.find((u) => u.side === 'e' && u.jet) || U.find((u) => u.side === 'e' && u.mesh);
     if (m.school) { S.push({ ...this.flyby(g.jet.pos.x + 900, g.jet.pos.z + 60, PI / 2, 5.5, { solo: 1 }), ...title }); S.push(this.cockpitShot(3.6, { visorAt: 1.4 })); return S; }
     if (first) { const s = room([BOSS[c], PILOT[c], g.wingFace], chart, c, env); S.push({ d: 5, set: s, line: 'f_brief', ...title, cam: (t, k) => [...mix([1.5, 1.75, 1.6], [0.65, 1.68, 0.75], k), -0.5, 1.45, -1.3, 40, 0.6] }); }
     else if (en) S.push(this.unitShot(en, 5, title)); else S.push({ ...this.flyby(0, 0, 0.8, 5), ...title });
@@ -83,7 +83,7 @@ export class Film {
   }
   victory() {
     const g = this.g, B = g.battle, c = g.o.country, sp = this.spot(700), S = [], y = this.h(sp.x, sp.z), yaw = sp.yaw, foot = B.units.some((u) => u.side === 'f' && ['ground', 'foot'].includes(u.K.cl)), kind = g.ua ? 'soldier_ukraine' : 'soldier_nato';
-    S.push({ ...(foot ? this.salute(sp.x, sp.z, yaw, 6) : this.flyby(sp.x, sp.z, yaw + 0.25, 6, { roll: 1 })), title: ['Mission accomplished', 'Uppdraget slutfört'] }); if (foot) { const f0 = S[0].start; S[0].start = () => { f0(); ['wave', 'wave', 'guard', 'wave'].forEach((ac, i) => { const w = this.actor(kind, ac, sp.x + Math.sin(yaw) * (6 + i * 1.7) + Math.cos(yaw) * (i % 2) * 1.3, sp.z + Math.cos(yaw) * (6 + i * 1.7) - Math.sin(yaw) * (i % 2) * 1.3, yaw + PI + 0.35 - i * 0.2); w.t = i * 0.7; }); };
+    S.push({ ...(foot ? this.salute(sp.x, sp.z, yaw, 6) : this.flyby(sp.x, sp.z, yaw + 0.25, 6, { roll: 1 })), title: ['Mission accomplished', 'Uppdraget slutfört', 'Місію виконано'] }); if (foot) { const f0 = S[0].start; S[0].start = () => { f0(); ['wave', 'wave', 'guard', 'wave'].forEach((ac, i) => { const w = this.actor(kind, ac, sp.x + Math.sin(yaw) * (6 + i * 1.7) + Math.cos(yaw) * (i % 2) * 1.3, sp.z + Math.cos(yaw) * (6 + i * 1.7) - Math.sin(yaw) * (i % 2) * 1.3, yaw + PI + 0.35 - i * 0.2); w.t = i * 0.7; }); };
       S.push({ d: 4, cam: (t, q) => [sp.x + Math.sin(yaw) * 2.6 + Math.cos(yaw) * lerp(-0.6, 0.6, q), y + 1.5, sp.z + Math.cos(yaw) * 2.6 - Math.sin(yaw) * lerp(-0.6, 0.6, q), sp.x + Math.sin(yaw) * 8, y + 1.5, sp.z + Math.cos(yaw) * 8, 40] }, this.speaker(g.ua ? 'jtac_ukraine' : 'jtac_nato', sp.x + 3, sp.z - 9, yaw + 0.6, 'f_thanks', 'talk')); }
     S.push(this.cockpitShot(4.4, { mask: false, visor: true, visorUp: 0.7, line: 'f_home' })); void c; return S;
   }

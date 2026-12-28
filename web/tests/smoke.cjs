@@ -25,6 +25,19 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
     check('swedish by flag', (await p.locator('.menu').innerText()).includes('FLYG'));
     check('language is kept', await p.evaluate((k) => JSON.parse(localStorage[k]).lang === 'sv', KEY));
     for (const s of ['select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => gripen.go(n), s); await p.waitForTimeout(250); check(`screen ${s}`, await p.locator('#ui .panel h2').first().isVisible()); }
+    await p.evaluate(() => gripen.go('home')); await p.locator('#flags button').nth(2).click(); await p.waitForTimeout(500);
+    check('ukrainian by flag', (await p.locator('.menu').innerText()).toUpperCase().includes('ЛЕТІТИ') && await p.evaluate(() => document.fonts.check('600 20px Saira', 'Їжак')));
+    for (const s of ['select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => gripen.go(n), s); await p.waitForTimeout(250); check(`ukrainian screen ${s}`, /[А-ЯІЇЄҐа-яіїєґ]{4}/.test(await p.locator('#ui .panel h2').first().innerText())); }
+    // every list of texts has all languages, and every radio line a recording in each
+    const gaps = await p.evaluate(async () => {
+      const [{ CAMPAIGNS, MISSIONS }, { NAMES }, { HELP }, { allLines }, { LANGS }] = await Promise.all(['game/missions', 'game/units', 'ui/help', 'game/radio', 'core/i18n'].map((f) => import(`/js/${f}.js`))), n = LANGS.length, bad = [];
+      const full = (at, x) => { if (!Array.isArray(x) || x.length !== n || x.some((s) => typeof s !== 'string' || !s)) bad.push(at); };
+      for (const [k, c] of Object.entries(CAMPAIGNS)) for (const f of ['name', 'op', 'text']) full(`${k}.${f}`, c[f]); for (const m of MISSIONS) { full(m.id, m.title); full(m.id + '.brief', m.brief); m.goals.forEach((g, i) => full(`${m.id}.goal${i}`, g.text)); }
+      for (const [k, v] of Object.entries(NAMES)) full(k, v); HELP.forEach(([a, b], i) => { full(`help${i}`, a); full(`help${i}.html`, b); });
+      const files = [], L = Object.entries(allLines()); for (const [k, v] of L) { if (v.length !== n + 1 || v.slice(1).some((x) => x.length !== v[1].length)) bad.push(k); LANGS.forEach((l, i) => v[i + 1]?.forEach((_, j) => files.push(`${l}/${k}-${j}`))); }
+      const want = [...files]; await Promise.all(Array.from({ length: 12 }, async () => { for (let f; (f = want.pop());) if (!(await fetch(`/assets/voice/${f}.mp3`, { method: 'HEAD' })).ok) bad.push(f); })); return { files: files.length, bad };
+    });
+    check('all texts and voices in all languages', gaps.files > 700 && !gaps.bad.length, `${gaps.files} recordings ${gaps.bad.slice(0, 8).join(' ')}`);
     check('no errors in menus', !p.bad.length, p.bad.join(' | ').slice(0, 300)); await p.context().close();
   };
   const phone = async (b) => {

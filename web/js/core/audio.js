@@ -18,6 +18,10 @@ const STYLES = {
   poland: { bpm: [118, 134], scale: MIN, prog: [[0, 5, 2, 6], [0, 0, 5, 6], [5, 6, 0, 0]], lead: 'guitar', arp: 'power', bass: 'pick', drums: 'rock', pad: 0.4 },
   kaliningrad: { bpm: [108, 126], scale: PHR, prog: [[0, 1, 0, 6], [0, 5, 1, 0], [0, 3, 1, 4]], lead: 'saw', arp: 'string', bass: 'pulse', drums: 'drive', pad: 0.8 },
   donbas: { bpm: [100, 118], scale: HAR, prog: [[0, 3, 4, 0], [0, 5, 3, 4], [0, 3, 0, 4]], lead: 'fiddle', arp: 'pluck', bass: 'pick', drums: 'march', pad: 0.8 },
+  kyiv: { bpm: [104, 120], scale: MIN, prog: [[0, 5, 2, 6], [0, 3, 5, 6], [0, 6, 5, 6]], lead: 'horn', arp: 'string', bass: 'pick', drums: 'epic', pad: 1 },
+  blacksea: { bpm: [92, 108], scale: HAR, prog: [[0, 5, 3, 4], [0, 3, 6, 4], [0, 5, 1, 4]], lead: 'fiddle', arp: 'string', bass: 'sub', drums: 'epic', pad: 1 },
+  azov: { bpm: [108, 124], scale: PHR, prog: [[0, 1, 0, 6], [0, 5, 1, 0], [0, 6, 5, 1]], lead: 'guitar', arp: 'power', bass: 'pick', drums: 'rock', pad: 0.5 },
+  zaporizhzhia: { bpm: [102, 118], scale: HAR, prog: [[0, 3, 0, 4], [0, 5, 6, 4], [0, 3, 4, 0]], lead: 'fiddle', arp: 'bell', bass: 'pick', drums: 'march', pad: 0.9 },
   crimea: { bpm: [94, 112], scale: PHR, prog: [[0, 1, 6, 0], [0, 6, 1, 0], [0, 3, 1, 0]], lead: 'pluck', arp: 'string', bass: 'sub', drums: 'darbuka', pad: 1 },
   belarus: { bpm: [90, 108], scale: MIN, prog: [[0, 3, 0, 4], [0, 5, 0, 6], [0, 2, 5, 4]], lead: 'bell', arp: 'string', bass: 'sub', drums: 'epic', pad: 1.1 },
   suwalki: { bpm: [120, 138], scale: MIN, prog: [[0, 5, 2, 6], [5, 6, 0, 0], [0, 3, 5, 6]], lead: 'guitar', arp: 'power', bass: 'pick', drums: 'rock', pad: 0.6 },
@@ -73,7 +77,7 @@ msl: () => { this.nz({ f0: 900, f1: 3400, a: 0.02, d: 1.3, v: 0.65, type: 'bandp
   // o.warn: the aircraft's own voice, may talk over the radio. o.urgent: cuts off others.
   async speak(ids, o = {}) {
     if (!this.ready || !settings.speech || settings.voice <= 0 || this.held) return 0; const ch = o.warn ? 'warn' : 'radio', T = this.talk ||= {}, c = this.ctx; if (T[ch]?.until > c.currentTime) { if (!o.urgent) return 0; T[ch].stop(); }
-    const mine = T[ch] = { until: c.currentTime + 1.5, src: [], stop() { this.dead = 1; for (const s of this.src) try { s.stop(); } catch { /* not started */ } } }, l = settings.lang === 'sv' ? 'sv' : 'en', bufs = await Promise.all(ids.map((i) => this.clip(`${l}/${i}`))); if (mine.dead) return 0; let t = c.currentTime + 0.03; const t0 = t, G = c.createGain(); G.gain.value = o.v ?? 1; G.connect(this.voice); for (const b of bufs) if (b) { const s = c.createBufferSource(); s.buffer = b; s.connect(G); s.start(t); mine.src.push(s); t += b.duration + 0.05; } mine.until = t;
+    const mine = T[ch] = { until: c.currentTime + 1.5, src: [], stop() { this.dead = 1; for (const s of this.src) try { s.stop(); } catch { /* not started */ } } }, l = settings.lang, bufs = await Promise.all(ids.map((i) => this.clip(`${l}/${i}`))); if (mine.dead) return 0; let t = c.currentTime + 0.03; const t0 = t, G = c.createGain(); G.gain.value = o.v ?? 1; G.connect(this.voice); for (const b of bufs) if (b) { const s = c.createBufferSource(); s.buffer = b; s.connect(G); s.start(t); mine.src.push(s); t += b.duration + 0.05; } mine.until = t;
     if (!o.warn) { this.music.gain.setTargetAtTime(settings.music * 0.62 * 0.5, c.currentTime, 0.08); this.music.gain.setTargetAtTime(settings.music * 0.62, t, 0.3); } return t - t0;
   }
   hush() { for (const c of Object.values(this.talk || {})) c.stop(); this.talk = {}; }

@@ -82,7 +82,7 @@ site in `-frame-ancestors`.
 
 [deploy/arcadelauncher/gripen.json](../deploy/arcadelauncher/gripen.json) is a
 ready catalogue entry for [arcadelauncher](https://github.com/rom/arcadelauncher),
-with Swedish texts.
+with Swedish and Ukrainian texts.
 
 1. Add the object to `games` in the launcher's `configs/arcade.json`.
 2. Copy `deploy/arcadelauncher/gripen.jpg` to the launcher's `web/img/covers/`.
