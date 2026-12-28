@@ -1,0 +1,37 @@
+# SELinux module: the server may listen on its port, read its configuration and
+# keep its high scores. It may not start programs or open connections.
+policy_module(gripen, 1.0.0)
+
+type gripen_t;
+type gripen_exec_t;
+init_daemon_domain(gripen_t, gripen_exec_t)
+
+type gripen_etc_t;
+files_config_file(gripen_etc_t)
+type gripen_var_lib_t;
+files_type(gripen_var_lib_t)
+type gripen_port_t;
+corenet_port(gripen_port_t)
+
+allow gripen_t self:process { signal_perms getsched setrlimit setcap getcap };
+allow gripen_t self:capability { net_bind_service setpcap setuid setgid };
+allow gripen_t self:fifo_file rw_fifo_file_perms;
+allow gripen_t self:tcp_socket create_stream_socket_perms;
+
+corenet_tcp_bind_generic_node(gripen_t)
+allow gripen_t gripen_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(gripen_t)
+corenet_tcp_bind_http_cache_port(gripen_t)
+
+list_dirs_pattern(gripen_t, gripen_etc_t, gripen_etc_t)
+read_files_pattern(gripen_t, gripen_etc_t, gripen_etc_t)
+manage_dirs_pattern(gripen_t, gripen_var_lib_t, gripen_var_lib_t)
+manage_files_pattern(gripen_t, gripen_var_lib_t, gripen_var_lib_t)
+files_var_lib_filetrans(gripen_t, gripen_var_lib_t, dir)
+
+kernel_read_net_sysctls(gripen_t)
+kernel_read_system_state(gripen_t)
+dev_read_urand(gripen_t)
+dev_read_sysfs(gripen_t)
+miscfiles_read_localization(gripen_t)
+logging_send_syslog_msg(gripen_t)
