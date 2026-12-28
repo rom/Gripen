@@ -1,0 +1,1 @@
+{ "name": "Gripen", "short_name": "Gripen", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0b100d", "theme_color": "#0b100d", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

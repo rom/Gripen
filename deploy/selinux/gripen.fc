@@ -1,0 +1,3 @@
+/usr/local/bin/gripen		--	gen_context(system_u:object_r:gripen_exec_t,s0)
+/etc/gripen(/.*)?			gen_context(system_u:object_r:gripen_etc_t,s0)
+/var/lib/gripen(/.*)?			gen_context(system_u:object_r:gripen_var_lib_t,s0)
