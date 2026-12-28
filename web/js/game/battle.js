@@ -128,6 +128,7 @@ export class Battle {
   down(why) { if (this.state !== 'play') return; this.state = 'down'; this.why = why; this.me.alive = false; this.emit('down', why); }
   // --- main step ---------------------------------------------------------------------------
   step(dt) {
+    this.dt = dt;
     this.t += dt; for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].t <= this.t) this.queue.splice(i, 1)[0].f();
     for (let i = this.pending.length - 1; i >= 0; i--) if (this.pending[i].t <= this.t) { const s = this.pending.splice(i, 1)[0]; this.spawn(s); this.emit('wave', s); }
     if ((this.senseT = (this.senseT || 0) - dt) < 0) { this.senseT = 0.25; this.sense(); }
@@ -199,14 +200,14 @@ export class Battle {
       else if (g.k === 'stop') { g.have = this.reached[g.tag] || 0; if (g.have >= g.max) { g.failed = true; this.end(false, 'stop'); } continue; }
       else if (g.k === 'hold') { g.left = Math.max(0, g.t - this.t); if (g.left <= 0 && !g.done) win(g, 300); }
       else if (g.k === 'fuel') { g.have = Math.round(p.fuel * 100); g.need = Math.round(g.to * 100); if (!g.done && this.refuelled && p.fuel >= g.to) win(g, 400); }
-      else if (g.k === 'ident') { const l = this.units.filter((u) => u.tag === g.tag && u.alive && !u.gone); g.need = g.n || l.length; if (!g.done) { for (const u of l) if (!u.ident) { const d = this.dist(u, this.me); u.idT = d < 260 ? (u.idT || 0) + 1 / 60 : Math.max(0, (u.idT || 0) - 1 / 60); if (u.idT > 4) { u.ident = 1; this.emit('ident', u); if (g.turn) u.leaving = 1; } } g.have = Math.max(g.have || 0, l.filter((u) => u.ident).length); if (g.have >= g.need) win(g, 350); else if (this.units.some((u) => u.tag === g.tag) && !this.pending.some((q) => q.tag === g.tag) && g.have + l.filter((u) => !u.ident).length < g.need) { g.failed = true; this.end(false, 'ident'); } } }
+      else if (g.k === 'ident') { const l = this.units.filter((u) => u.tag === g.tag && u.alive && !u.gone); g.need = g.n || l.length; if (!g.done) { for (const u of l) if (!u.ident) { const d = this.dist(u, this.me); u.idT = d < 260 ? (u.idT || 0) + this.dt : Math.max(0, (u.idT || 0) - this.dt); if (u.idT > 4) { u.ident = 1; this.emit('ident', u); if (g.turn) u.leaving = 1; } } g.have = Math.max(g.have || 0, l.filter((u) => u.ident).length); if (g.have >= g.need) win(g, 350); else if (this.units.some((u) => u.tag === g.tag) && !this.pending.some((q) => q.tag === g.tag) && g.have + l.filter((u) => !u.ident).length < g.need) { g.failed = true; this.end(false, 'ident'); } } }
       else if (g.k === 'reach') { const [x, z] = this.at(g.at); g.x = x; g.z = z; g.d = Math.hypot(p.pos.x - x, p.pos.z - z); if (!g.done && g.d < (g.r || 700)) win(g, 100); }
       else if (g.k === 'land') { const f = g.at === 'road90' ? this.world.road90 : this.world.air; if (f) { g.x = f.x; g.z = f.z; } if (!g.done && p.ground && p.speed < 12 && this.airborne) win(g, 400); }
       else if (g.k === 'scan') { const l = this.units.filter((u) => u.tag === g.tag); g.need = Math.ceil(l.length * (g.part || 1)); g.have = l.filter((u) => u.first || !u.alive).length; if (!g.done && g.have >= g.need) win(g, 300); }
       else if (g.k === 'do') { if (!g.done && this.done[g.what]) win(g, 60); }
       if (!g.done) open++;
     }
-    if (!open) this.end(true); else if (p.fuel <= 0 && !p.ground && !this.mission.school) { this.dryT = (this.dryT || 0) + 1 / 60; if (this.dryT > 45) this.end(false, 'fuel'); }
+    if (!open) this.end(true); else if (p.fuel <= 0 && !p.ground && !this.mission.school) { this.dryT = (this.dryT || 0) + this.dt; if (this.dryT > 45) this.end(false, 'fuel'); }
   }
   end(win, why) { if (this.state !== 'play') return; this.state = win ? 'won' : 'lost'; this.why = why; if (win) { const p = this.jet, b = Math.round(p.hp * 5), t = Math.max(0, Math.round((this.mission.par || 420) - this.t)) * 2; this.bonus = { hp: b, time: t, acc: this.shots > 40 ? Math.round(this.hits / this.shots * 1000) : 0 }; this.addScore(b + t + this.bonus.acc, 'bonus'); for (const g of this.objs) if (g.k === 'guard' || g.k === 'stop') g.done = true; } this.emit('end', win); }
   // share of the enemy strength that the objectives ask for, destroyed by the player
