@@ -1,6 +1,6 @@
 Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
 Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
-Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

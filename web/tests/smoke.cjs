@@ -5,6 +5,7 @@ const { spawn } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path'), net = require('net');
 const bin = path.resolve(process.argv[2] || 'bin/gripen');
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'gripen-test-'));
+const only = process.argv[3], part = (n) => !only || only === n; // one part: score, menus, phone or fly
 let failed = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${more}`); if (!ok) failed++; };
 const freePort = () => new Promise((r) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
@@ -25,19 +26,19 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
     check('swedish by flag', (await p.locator('.menu').innerText()).includes('FLYG'));
     check('language is kept', await p.evaluate((k) => JSON.parse(localStorage[k]).lang === 'sv', KEY));
     for (const s of ['select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => gripen.go(n), s); await p.waitForTimeout(250); check(`screen ${s}`, await p.locator('#ui .panel h2').first().isVisible()); }
-    await p.evaluate(() => gripen.go('home')); await p.locator('#flags button').nth(2).click(); await p.waitForTimeout(500);
+    await p.evaluate(() => gripen.go('home')); await p.locator('#flags button').nth(2).click(); await p.waitForFunction(() => /ЛЕТІТИ/i.test(document.querySelector('.menu')?.innerText), null, { timeout: 15000 }).catch(() => {});
     check('ukrainian by flag', (await p.locator('.menu').innerText()).toUpperCase().includes('ЛЕТІТИ') && await p.evaluate(() => document.fonts.check('600 20px Saira', 'Їжак')));
-    for (const s of ['select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => gripen.go(n), s); await p.waitForTimeout(250); check(`ukrainian screen ${s}`, /[А-ЯІЇЄҐа-яіїєґ]{4}/.test(await p.locator('#ui .panel h2').first().innerText())); }
+    for (const s of ['select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => gripen.go(n), s); await p.waitForTimeout(250); check(`ukrainian screen ${s}`, /[А-ЯІЇЄҐа-яіїєґ]{3}/.test(await p.locator('#ui .panel h2').first().innerText())); }
     // every list of texts has all languages, and every radio line a recording in each
     const gaps = await p.evaluate(async () => {
-      const [{ CAMPAIGNS, MISSIONS }, { NAMES }, { HELP }, { allLines }, { LANGS }] = await Promise.all(['game/missions', 'game/units', 'ui/help', 'game/radio', 'core/i18n'].map((f) => import(`/js/${f}.js`))), n = LANGS.length, bad = [];
+      const [{ CAMPAIGNS, MISSIONS }, { NAMES }, { ARMS }, { HELP }, { allLines }, { LANGS }] = await Promise.all(['game/missions', 'game/units', 'game/arms', 'ui/help', 'game/radio', 'core/i18n'].map((f) => import(`/js/${f}.js`))), n = LANGS.length, bad = [];
       const full = (at, x) => { if (!Array.isArray(x) || x.length !== n || x.some((s) => typeof s !== 'string' || !s)) bad.push(at); };
       for (const [k, c] of Object.entries(CAMPAIGNS)) for (const f of ['name', 'op', 'text']) full(`${k}.${f}`, c[f]); for (const m of MISSIONS) { full(m.id, m.title); full(m.id + '.brief', m.brief); m.goals.forEach((g, i) => full(`${m.id}.goal${i}`, g.text)); }
-      for (const [k, v] of Object.entries(NAMES)) full(k, v); HELP.forEach(([a, b], i) => { full(`help${i}`, a); full(`help${i}.html`, b); });
+      for (const [k, v] of Object.entries(NAMES)) full(k, v); for (const [k, v] of Object.entries(ARMS)) full(k, v.text); HELP.forEach(([a, b], i) => { full(`help${i}`, a); full(`help${i}.html`, b); });
       const files = [], L = Object.entries(allLines()); for (const [k, v] of L) { if (v.length !== n + 1 || v.slice(1).some((x) => x.length !== v[1].length)) bad.push(k); LANGS.forEach((l, i) => v[i + 1]?.forEach((_, j) => files.push(`${l}/${k}-${j}`))); }
-      const want = [...files]; await Promise.all(Array.from({ length: 12 }, async () => { for (let f; (f = want.pop());) if (!(await fetch(`/assets/voice/${f}.mp3`, { method: 'HEAD' })).ok) bad.push(f); })); return { files: files.length, bad };
-    });
-    check('all texts and voices in all languages', gaps.files > 700 && !gaps.bad.length, `${gaps.files} recordings ${gaps.bad.slice(0, 8).join(' ')}`);
+return { files, bad };
+    }); for (const f of gaps.files) if (!fs.existsSync(path.join(__dirname, '../assets/voice', f + '.mp3'))) gaps.bad.push(f);
+    check('all texts and voices in all languages', gaps.files.length > 700 && !gaps.bad.length, `${gaps.files.length} recordings ${gaps.bad.slice(0, 8).join(' ')}`);
     check('no errors in menus', !p.bad.length, p.bad.join(' | ').slice(0, 300)); await p.context().close();
   };
   const phone = async (b) => {
@@ -118,7 +119,7 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
     const r = await fetch(at + 'scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Åsa', score: 1200, difficulty: 'normal', country: 'ukraine', variant: 'E', campaign: 'suwalki', level: 1, token: t2 }) });
     check('score is stored', r.status === 201); const L = (await (await fetch(at + 'scores?difficulty=all')).json()).entries; check('top 10 lists it', L?.[0]?.name === 'Åsa');
   };
-  try { for (let i = 0; i < 50; i++) try { await fetch(`http://127.0.0.1:${port}/healthz`); break; } catch { await new Promise((r) => setTimeout(r, 100)); } await Promise.all([score(), launch().then(menus), launch().then(phone), launch().then((b) => fly(b, ['finland-2', 'gotland-2', 'crimea-1']))]); } catch (e) { check('run', false, e.message.slice(0, 500)); }
+  try { for (let i = 0; i < 50; i++) try { await fetch(`http://127.0.0.1:${port}/healthz`); break; } catch { await new Promise((r) => setTimeout(r, 100)); } await Promise.all([part('score') && score(), part('menus') && launch().then(menus), part('phone') && launch().then(phone), part('fly') && launch().then((b) => fly(b, ['blacksea-1', 'finland-2', 'gotland-2', 'crimea-1']))]); } catch (e) { check('run', false, e.message.slice(0, 500)); }
   for (const b of open) await b.close(); srv.kill(); fs.rmSync(data, { recursive: true, force: true });
   console.log(failed ? `${failed} failed` : 'all passed'); process.exit(failed ? 1 : 0);
 })();

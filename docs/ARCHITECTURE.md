@@ -146,7 +146,7 @@ the same keys and that every key in the code exists. The browser test checks the
 lists and that every radio line has a recording in every language.
 
 Saira has no Cyrillic letters. `app.css` fills that gap in the same family names
-with Exo 2 and Sofia Sans Condensed, and `loadLang` fetches them before a canvas
+with Exo 2 and Roboto Condensed, and `loadLang` fetches them before a canvas
 is drawn.
 
 To add a language: a file in `web/i18n`, one more text in every list, a voice set
