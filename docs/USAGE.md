@@ -22,7 +22,7 @@ GRIPEN_PORT=9000 bin/gripen
 | `-tls-cert`, `-tls-key` | `tlsCert`, `tlsKey` | | both together turn on HTTPS |
 | `-redirect-port` | `redirectPort` | `0` | plain HTTP port that sends visitors to HTTPS |
 | `-acme-webroot` | `acmeWebroot` | | Let's Encrypt challenges on that port |
-| `-language` | `language` | the browser's | `en` or `sv` |
+| `-language` | `language` | the browser's | `en`, `sv` or `uk` |
 | `-theme` | `theme` | `night` | `night` `day` `splinter` `amber` `contrast` |
 | `-difficulty` | `difficulty` | `normal` | `supereasy` `easy` `normal` `hard` `superhard` `insane` |
 | `-quality` | `quality` | `auto` | `low` `medium` `high` `ultra` |
@@ -50,7 +50,7 @@ choices are kept in their browser and win.
 
 ## Playing
 
-The game explains itself under **Help**, in both languages, with the keys you
+The game explains itself under **Help**, in all three languages, with the keys you
 have chosen. The short version:
 
 1. **Fly** → country, aircraft, difficulty, campaign, mission. The briefing

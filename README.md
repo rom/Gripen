@@ -6,7 +6,7 @@
 
 One aircraft for everything: scramble from a road, share what a GlobalEye sees,
 refuel in the air, stop a tank column and land on the same road again. You fly
-for Sweden, Ukraine or NATO through eleven campaigns and 58 missions.
+for Sweden, Ukraine or NATO through fifteen campaigns and 78 missions.
 
 | | |
 |---|---|
@@ -50,6 +50,10 @@ The result is one static file with the whole game inside.
 | **Kaliningrad** | Missile batteries, the Baltic Fleet and one railway in |
 | **Donbas** | Tank attacks and drones over the steppe, with a Ukrainian Saab 340 Erieye |
 | **Crimea** | Airfields, the fleet and the bridge |
+| **Kyiv** | Drones over the capital, the long column and the airfield at Hostomel |
+| **The Black Sea** | Grain ships, sea mines, the harbour of Odesa and a flagship |
+| **The Sea of Azov** | The garrison in the steelworks, the coast railway and a convoy in shallow water |
+| **Zaporizhzhia** | A power station to protect, trenches, hidden artillery and the road to the south |
 | **Belarus** | Launch sites in the forest and something that is hard to see |
 | **The Suwałki corridor** | Tanks from both sides, sixty-five kilometres apart |
 
@@ -61,12 +65,12 @@ Apart from flight school they have five missions each. All of them are fiction.
 - **More than 40 weapons and pods** to hang where you like: Meteor, AMRAAM, IRIS-T, Brimstone, Taurus, RBS 15, laser and satellite bombs, rockets, mine capsules, naval mines, jammers, decoys and tanks.
 - **A datalink:** targets that the Erieye, the GlobalEye, a wingman or a controller on the ground can see are on your map, and you can fire at them with your own radar silent.
 - **Air refuelling, road bases, landings** and an autopilot that can do them for you.
-- **Allies:** Finnish F/A-18s, Danish and Norwegian F-35s, Swedish and Polish aircraft. They take orders.
+- **Allies:** Finnish F/A-18s, Danish and Norwegian F-35s, Swedish, Polish and Ukrainian aircraft. They take orders.
 - **Targets in the air:** Su-24 to Su-57, MiG-29, MiG-31 and MiG-35, Tu-95 and Tu-160, helicopters, cruise missiles and drones.
 - **Targets below:** tanks, carriers, fuel trucks, artillery, command posts, depots, airfields, bridges, trains, power stations, harbours and warships.
 - **People:** animated pilots, technicians, controllers and soldiers in films, on the radio and on the ground.
 - **Six difficulties**, from super easy to insane, with a top 10 for each.
-- **English and Swedish**, with recorded radio speech in both. Choose with the flags in the corner.
+- **English, Swedish and Ukrainian**, with recorded radio speech in all three. Choose with the flags in the corner.
 - **Mouse, keyboard, gamepad and touch.** Phones, tablets and 4K televisions. Every key can be changed, and there are five themes.
 - **Music for every mission**, demo mode, a hangar and built-in help.
 

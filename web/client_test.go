@@ -28,19 +28,22 @@ func placeholders(s string) string {
 	return strings.Join(p, " ")
 }
 
-// Every text exists in both languages, with the same placeholders.
+// Every text exists in all languages, with the same placeholders.
 func TestLanguagesMatch(t *testing.T) {
-	en, sv := texts(t, "en"), texts(t, "sv")
-	for k, v := range en {
-		if s, ok := sv[k]; !ok || (s == "" && k != "hud.oclock") {
-			t.Errorf("sv lacks %q", k)
-		} else if placeholders(v) != placeholders(sv[k]) {
-			t.Errorf("%q: placeholders differ", k)
+	en := texts(t, "en")
+	for _, l := range []string{"sv", "uk"} {
+		other := texts(t, l)
+		for k, v := range en {
+			if s, ok := other[k]; !ok || (s == "" && k != "hud.oclock") {
+				t.Errorf("%s lacks %q", l, k)
+			} else if placeholders(v) != placeholders(s) {
+				t.Errorf("%s %q: placeholders differ", l, k)
+			}
 		}
-	}
-	for k := range sv {
-		if en[k] == "" {
-			t.Errorf("en lacks %q", k)
+		for k := range other {
+			if en[k] == "" {
+				t.Errorf("en lacks %q from %s", k, l)
+			}
 		}
 	}
 }
@@ -83,7 +86,7 @@ func TestClientReferences(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []string{"school", "finland", "lapland", "petersburg", "gotland", "baltic", "poland", "kaliningrad", "donbas", "crimea", "belarus", "suwalki"} {
+	for _, c := range []string{"school", "finland", "lapland", "petersburg", "gotland", "baltic", "poland", "kaliningrad", "donbas", "crimea", "kyiv", "blacksea", "azov", "zaporizhzhia", "belarus", "suwalki"} {
 		if _, err := fs.Stat(Files, "assets/cards/"+c+".jpg"); err != nil {
 			t.Error(err)
 		}

@@ -91,7 +91,7 @@ Hills hide targets, and a radar that sends can be heard.
 its own style, and tempo, key and arrangement follow from the level, so every
 mission has its own piece. The music gets busier when the fight does.
 
-Speech is recorded: `web/assets/voice/{en,sv}` holds one short MP3 for each line
+Speech is recorded: `web/assets/voice/{en,sv,uk}` holds one short MP3 for each line
 in `radio.js`. `tools/voices.py` reads the lines, speaks them with Piper voices,
 adds the sound of a radio and writes the index. `tools/voices.lock.json` pins the
 voices by checksum. Run it again after changing a line.
@@ -106,14 +106,14 @@ centre at 0, 0. Heading 0 is north and 90 is east. Models look along +z.
 Missions are data in `web/js/game/missions.js`:
 
 ```js
-L.push(M('finland', 2, ['The road to Vyborg', 'Vägen från Viborg'],   // name
-  ['A tank battalion rolls west …', 'En stridsvagnsbataljon …'],      // briefing
+L.push(M('finland', 2, ['The road to Vyborg', 'Vägen från Viborg', 'Дорога з Виборга'],      // name
+  ['A tank battalion rolls west …', 'En stridsvagnsbataljon …', 'Танковий батальйон …'],  // briefing
   { sky: 'partly', load: 'tank', start: { at: [-6000, 5000], to: 'cross', alt: 1100 },
     units: [ … ], goals: [ … ], wings: [ … ] }))
 ```
 
-The helpers at the top of the file build the parts. Every text is a pair,
-English and Swedish.
+The helpers at the top of the file build the parts. Every text is a list:
+English, Swedish and Ukrainian.
 
 | Units | |
 |---|---|
@@ -139,9 +139,19 @@ A type is a name from `units.js`, or a list to take turns from. A place is
 
 ## Languages
 
-`web/i18n/en.json` and `sv.json` hold the interface. Mission texts, radio lines and help are
-pairs next to the content they belong to. A Go test checks that both files have
-the same keys and that every key in the code exists.
+`web/i18n/en.json`, `sv.json` and `uk.json` hold the interface. Mission texts, unit
+names, radio lines and help are lists next to the content they belong to, in the
+order of `LANGS` in `web/js/core/i18n.js`. A Go test checks that the files have
+the same keys and that every key in the code exists. The browser test checks the
+lists and that every radio line has a recording in every language.
+
+Saira has no Cyrillic letters. `app.css` fills that gap in the same family names
+with Exo 2 and Roboto Condensed, and `loadLang` fetches them before a canvas
+is drawn.
+
+To add a language: a file in `web/i18n`, one more text in every list, a voice set
+in `tools/voices.py`, the code in `LANGS`, `config.go` and `client_test.go`, and a
+flag in `flags.js`.
 
 ## Tests
 

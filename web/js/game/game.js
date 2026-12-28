@@ -13,12 +13,12 @@ import { AutoPilot, startJet, stripAt } from './pilot.js';
 import { wrap } from './flight.js';
 import { DIFFS, NAMES } from './units.js';
 import { ARMS, PRESETS, VARIANTS, legal } from './arms.js';
-import { CAMPAIGNS } from './missions.js';
+import { CAMPAIGNS, UA } from './missions.js';
 import { LINES, TYPES } from './radio.js';
 import { Hud } from './hud.js';
 import { Film } from './film.js';
 import { settings, keysOf } from '../core/settings.js';
-import { t, pick } from '../core/i18n.js';
+import { t, pick, langIx } from '../core/i18n.js';
 import { audio } from '../core/audio.js';
 import { TouchUI, keyName } from '../core/input.js';
 
@@ -37,7 +37,7 @@ const SHOT = { ir: ['fox2', 'ir'], arh: ['fox3', 'msl'], sarh: ['fox1', 'msl'], 
 const steps = (dt, f) => { if (dt < 1e-5) return; const n = Math.max(1, Math.ceil(dt * 55)); for (let i = 0; i < n; i++) f(dt / n); };
 export class Game {
   constructor(app, m, o) { // o: country, variant, diff, load, demo
-    this.app = app; this.m = m; this.o = { variant: settings.variant, ...o }; this.stage = app.stage; this.input = app.input; this.ui = app.hudUI; this.t = 0; this.queue = []; this.said = {}; this.quiet = 0; this.view = 'cockpit'; this.look = { x: 0, y: 0 }; this.zoom = 0; this.shake = 0; this.weapon = 'gun'; this.target = null; this.aimDir = V(0, 0, 1); this.probe = 0; this.D = DIFFS[this.o.diff]; this.ua = ['donbas', 'crimea'].includes(m.c);
+    this.app = app; this.m = m; this.o = { variant: settings.variant, ...o }; this.stage = app.stage; this.input = app.input; this.ui = app.hudUI; this.t = 0; this.queue = []; this.said = {}; this.quiet = 0; this.view = 'cockpit'; this.look = { x: 0, y: 0 }; this.zoom = 0; this.shake = 0; this.weapon = 'gun'; this.target = null; this.aimDir = V(0, 0, 1); this.probe = 0; this.D = DIFFS[this.o.diff]; this.ua = UA.includes(m.c);
     const w = m.wings.find(Boolean); this.wingFace = WFACE[w?.u] || (this.ua ? 'pilot_ukraine' : 'pilot_' + this.o.country); this.load0 = this.o.load || loadOf(m, this.o.variant);
   }
   async load(step) {
@@ -62,7 +62,7 @@ export class Game {
   later(s, f) { this.queue.push({ t: s, f }); }
   update(dt) {
     if (this.paused) return; this.t += dt; const B = this.battle, p = this.jet; for (let i = this.queue.length - 1; i >= 0; i--) if ((this.queue[i].t -= dt) <= 0) this.queue.splice(i, 1)[0].f();
-    if (this.film.on) { this.film.update(dt); if (this.film.sim) steps(dt, (h) => B.step(h)); this.tail(dt); return; }
+    if (this.film.on) { this.film.update(dt); this.tail(dt); return; }
     this.controls(dt); const slow = B.state === 'down' ? 0.45 : 1; steps(Math.min(dt, 0.1) * slow, (h) => {
       if (B.state !== 'down') { if (this.o.demo || this.autoOn) this.autopilot(h); B.flyMe(h); } if (B.state !== 'down') this.refuel(h); if (this.firing && B.state !== 'down') this.fired = B.gun(h); B.step(h); });
     if (B.state === 'down') this.falling(dt * slow); this.place(dt); this.hose(); this.tail(dt); this.radio(dt); this.outcome(dt);
@@ -122,7 +122,7 @@ export class Game {
   // --- refuelling ------------------------------------------------------------------------------------
   refuel(dt) { const B = this.battle, p = this.jet, F = this.plane.F.probe, near = B.gas?.u && B.gas.d < 500 && p.fuel < 0.97; if (near && this.D.assist > 0 && !this.probeT && !B.gas.full) this.probeT = 1; if (this.o.demo) this.probeT = near ? 1 : 0; this.probe = damp(this.probe, this.probeT || 0, 2, dt); const tip = (this.tip ||= V()).set(F.x + 0.2, F.y + 0.2, F.z + 1.6).applyQuaternion(p.q).add(p.pos), g = B.refuel(tip, dt, this.probe > 0.9); g.tip = tip; if (g.full && this.probeT) { this.probeT = 0; if (this.autoOn === 'fuel') this.autoOff(); } }
   // --- the view ------------------------------------------------------------------------------------
-  names(u) { return pick(NAMES[u.type]); }
+  names(u) { return pick(u.spec?.name || NAMES[u.type]); }
   screens() { const B = this.battle, s = Math.floor(this.t + 14 * 3600 + this.m.n * 700); return { B, t: this.t, sea: this.world.waterY ?? 0, weapon: this.weapon, wname: this.weapon === 'gun' ? t('hud.gun') : ARMS[this.weapon].name, target: this.target, lock: this.lock, threats: this.threats || [], clock: [s / 3600 % 24, s / 60 % 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, '0')).join(':'), name: (u) => this.names(u), map: { range: this.mapR || 14000, target: this.target, tags: this.goalTags }, L: this.words() }; }
   words() { if (this.wl !== settings.lang) { this.wl = settings.lang; this.W = Object.fromEntries(['fuel', 'engine', 'hull', 'burner', 'stores', 'gun', 'flares', 'target', 'none', 'radar', 'optic', 'link', 'locked'].map((k) => [k, t('mfd.' + k)])); } return this.W; }
   state() { const p = this.jet; return { q: p.q, g: p.g, buffet: p.buffet + (p.ground ? clamp(p.speed / 90) * 0.3 : 0) + clamp((p.mach - 0.9) / 0.1) * clamp((1.05 - p.mach) / 0.05) * 0.4, firing: this.firing || this.firedDemo, shake: this.shake * settings.shake, stick: p.stick, throttle: p.throttle, burner: p.burner, hp: p.hp, D: this.battle ? this.screens() : null }; }
@@ -130,8 +130,8 @@ export class Game {
     const p = this.jet, c = this.cam, asp = innerWidth / innerHeight, B = this.battle; dt = Math.min(0.25, dt || 0.016); this.zoom = damp(this.zoom, this.zoomT || 0, 8, dt); const base = asp < 1 ? settings.fov * 1.28 : settings.fov; c.fov = lerp(base, base * 0.4, this.zoom) + p.burner * 1.5 * settings.shake; c.aspect = asp; this.shake = damp(this.shake, 0, 3, dt); const down = B.state === 'down', out = this.view === 'chase' || this.view === 'orbit' || down, P = this.plane; P.group.visible = out && !this.gone; P.group.position.copy(p.pos); P.group.quaternion.copy(p.q); P.update(dt, { burner: p.burner, gear: p.gear, pitch: p.stick.y, roll: p.stick.x, probe: this.probe, brake: p.brake > 0.3 }); this.vapour();
     if (!out) { const s = this.state(); this.cockpit.probe?.(this.probe, this.plane.F); this.cockpit.update(dt, s, { x: this.look.x, y: this.look.y - 0.17 - (p.ground ? 0.02 : 0) }, asp, c.fov); this.eye = a.set(0, 0.85, this.plane.F.seats[0]).applyQuaternion(p.q).add(p.pos); c.position.copy(this.eye); this.cockpit.root.updateMatrixWorld(true); this.cockpit.cam.getWorldQuaternion(c.quaternion); }
     else if (down) this.downCam(dt);
-    else if (this.view === 'chase') { c.fov *= 0.74; const d = p.dir(V()), k = b.copy(p.pos).addScaledVector(d, -25).add(V(0, 4.8, 0)); this.cp = this.cp && this.cp.distanceTo(k) < 160 ? this.cp.addScaledVector(p.vel, dt).lerp(k, 1 - Math.exp(-dt * 6)) : k.clone(); this.cp.y = Math.max(this.cp.y, this.world.height(this.cp.x, this.cp.z) + 2.4); c.position.copy(this.cp); const u = V(0, 1, 0).lerp(V(0, 1, 0).applyQuaternion(p.q), 0.35).normalize(); c.up.copy(u); c.lookAt(a.copy(p.pos).addScaledVector(d, 70)); if (this.look.x || this.look.y) { c.rotateY(-this.look.x); c.rotateX(this.look.y); } }
-    else { const h = p.hdg + this.t * 0.16 + this.look.x * 2; c.position.set(p.pos.x + Math.sin(h) * 21, p.pos.y + 4.5 + Math.sin(this.t * 0.21) * 3 + this.look.y * 16, p.pos.z - Math.cos(h) * 21); c.position.y = Math.max(c.position.y, this.world.height(c.position.x, c.position.z) + 2); c.up.set(0, 1, 0); c.lookAt(p.pos); }
+    else if (this.view === 'chase') { c.fov *= 0.74; const d = p.dir(V()), k = b.copy(p.pos).addScaledVector(d, -25).add(V(0, 4.8, 0)); this.cp = this.cp && this.cp.distanceTo(k) < 160 ? this.cp.addScaledVector(p.vel, dt).lerp(k, 1 - Math.exp(-dt * 6)) : k.clone(); this.cp.y = Math.max(this.cp.y, this.world.over(this.cp.x, this.cp.z) + 2.4); c.position.copy(this.cp); const u = V(0, 1, 0).lerp(V(0, 1, 0).applyQuaternion(p.q), 0.35).normalize(); c.up.copy(u); c.lookAt(a.copy(p.pos).addScaledVector(d, 70)); if (this.look.x || this.look.y) { c.rotateY(-this.look.x); c.rotateX(this.look.y); } }
+    else { const h = p.hdg + this.t * 0.16 + this.look.x * 2; c.position.set(p.pos.x + Math.sin(h) * 21, p.pos.y + 4.5 + Math.sin(this.t * 0.21) * 3 + this.look.y * 16, p.pos.z - Math.cos(h) * 21); c.position.y = Math.max(c.position.y, this.world.over(c.position.x, c.position.z) + 2); c.up.set(0, 1, 0); c.lookAt(p.pos); }
     // without the fine depth buffer distant shores get steadier the further away the picture starts
     c.near = out ? 1.5 : this.stage.deep || this.firing || this.firedDemo || p.pos.y - this.world.height(p.pos.x, p.pos.z) < 150 || B.units.some((u) => !u.gone && this.dist(u) < 120) || B.missiles.some((q) => q.pos.distanceTo(p.pos) < 120) ? 3 : 12; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
@@ -183,7 +183,7 @@ export class Game {
   }
   // o: gap seconds before the same line again, urgent, warn, more (further recorded parts), quiet
   say(key, o = {}) {
-    const L = LINES[key]; if (!L || (this.said[key] && this.t - this.said[key] < (o.gap ?? 1e9))) return false; if (!o.urgent && !o.warn && this.t < this.quiet) return false; const l = settings.lang === 'sv' ? 2 : 1, i = audio.variant(key), text = [L[l][i] || L[l][0], ...(o.more || []).map((k) => LINES[k][l][0])].join(' '), who = o.face || L[0]; this.said[key] = this.t || 0.01; const est = 0.8 + text.length * 0.062;
+    const L = LINES[key]; if (!L || (this.said[key] && this.t - this.said[key] < (o.gap ?? 1e9))) return false; if (!o.urgent && !o.warn && this.t < this.quiet) return false; const l = langIx() + 1, i = audio.variant(key), text = [L[l][i] || L[l][0], ...(o.more || []).map((k) => LINES[k][l][0])].join(' '), who = o.face || L[0]; this.said[key] = this.t || 0.01; const est = 0.8 + text.length * 0.062;
     if (o.warn) { audio.speak([`${key}-${i}`], o); return true; } this.quiet = this.t + est + (o.quiet || 1.2); if (who !== 'me') audio.fx('radio'); this.ui.radio(text, who, est); if (who !== 'me') this.app.face?.talk(FACES[who]?.(this) || 'jtac_nato', est); audio.speak([`${key}-${i}`, ...(o.more || []).map((k) => k + '-0')], o); return true;
   }
   // --- eight times a second: locks, warnings, waypoint -------------------------------------------------
