@@ -22,7 +22,7 @@ export function cabin(type, chart, env) {
   const m = new THREE.Mesh(k.build(), mat); m.castShadow = m.receiveShadow = true; s.add(m);
   for (let i = -1; i <= 1; i++) { const t = scope(5 + i, chart), p = new THREE.Mesh(new THREE.PlaneGeometry(0.90, 0.57), new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 1.1, color: 0x111111, roughness: 0.25 })); p.position.set(i * 1.55, 1.133, -0.962); p.rotation.x = -0.12; s.add(p); scr.push(p); }
   lights(s, [[0x9ff0e0, 1.1, 0, 1.15, -0.45, 3], [0x7fc4ff, 0.8, -1.55, 1.15, -0.45, 3], [0x7fc4ff, 0.8, 1.55, 1.15, -0.45, 3], [0xffe2b8, 1.6, 0.8, 1.95, 0.9, 5], [0xbfd8ff, 0.6, -2.4, 1.9, 0.6, 5]]);
-  const P = (ty, action, x, z, yaw, o = {}) => { const c = new Character(ty, { action, ...o }); c.group.position.set(x, 0, z); c.group.rotation.y = yaw; s.add(c.group); return c; }, who = P(type, 'radio', 0.02, -0.10, PI - 0.5), other = P(type === 'controller_ua' ? 'officer_nato' : 'crew_se', 'arms', -1.45, 0.35, 0.6 + PI / 2); return { scene: s, who, cast: [who, other], screens: scr, update(dt) { for (const c of this.cast) c.update(dt); } };
+  const P = (ty, action, x, z, yaw, o = {}) => { const c = new Character(ty, { action, ...o }); c.group.position.set(x, 0, z); c.group.rotation.y = yaw; s.add(c.group); return c; }, who = P(type, 'radio', 0.02, -0.10, PI - 0.5), other = P(type === 'controller_ua' ? 'officer_ukraine' : 'crew_se', 'arms', -1.45, 0.35, 0.6 + PI / 2); return { scene: s, who, cast: [who, other], screens: scr, update(dt) { for (const c of this.cast) c.update(dt); } };
 }
 // The briefing room: wall map, table, lamp light. flag: national flag beside the map
 export function room(type, chart, flag, env) {
