@@ -203,20 +203,28 @@ export function launcherGeo() { // shoulder fired missile
 }
 
 const OUTFIT = {
-  pilot_us: { sex: 'm', kind: 'pilot', flag: 'us', suit: 'suit', helmet: 0x8b9094, hood: null, tag: 'HAWG 11' },
+  pilot_se: { sex: 'f', kind: 'pilot', flag: 'sv', suit: 'suitSe', helmet: 0xb9bdbb, tag: 'FENJA' },
+  pilot_nato: { sex: 'm', kind: 'pilot', flag: 'nato', suit: 'suit', helmet: 0x5c6468, tag: 'VIKING', skinTint: 0xfff0e4 },
+  pilot_fi: { sex: 'm', kind: 'pilot', flag: 'fi', suit: 'suitSe', helmet: 0xd9dcdc, tag: 'KARHU', skinTint: 0xfff4ec, brow: 1 },
+  pilot_no: { sex: 'f', kind: 'pilot', flag: 'no', suit: 'suitSe', helmet: 0x2f3336, tag: 'FREYA' },
+  pilot_dk: { sex: 'm', kind: 'pilot', flag: 'dk', suit: 'suit', helmet: 0x2f3336, tag: 'HOLGER' },
+  pilot_pl: { sex: 'm', kind: 'pilot', flag: 'pl', suit: 'suit', helmet: 0xb9bdbb, tag: 'ORZEL', brow: 1 },
   pilot_ukraine: { sex: 'm', kind: 'pilot', flag: 'ukraine', suit: 'suit', helmet: 0x3b4a38, tag: 'KRUK', skinTint: 0xfff4ec, brow: 1 },
-  pilot_nato: { sex: 'f', kind: 'pilot', flag: 'sv', suit: 'suitTan', helmet: 0xc9ccce, tag: 'FENJA' },
-  soldier_us: { sex: 'm', kind: 'soldier', camo: 'multi', helm: 'multi', vest: 0x77694c, flag: 'us', gun: 'carbine', goggles: 1, dust: 0.3 },
+  controller: { sex: 'f', kind: 'crew', camo: 'navy', headset: 1, flag: 'sv' },
+  controller_ua: { sex: 'f', kind: 'crew', camo: 'navy', headset: 1, flag: 'ukraine' },
+  controller_nato: { sex: 'm', kind: 'crew', camo: 'navy', headset: 1, flag: 'nato' },
   soldier_ukraine: { sex: 'm', kind: 'soldier', camo: 'steppe', helm: 'steppe', vest: 0x5d6347, flag: 'ukraine', gun: 'ak', hood: 0x3c4031, band: 0xffd400 },
   soldier_nato: { sex: 'm', kind: 'soldier', camo: 'shards', helm: 'shards', vest: 0x4a5540, flag: 'nato', gun: 'carbine', goggles: 1 },
   soldier_ru: { sex: 'm', kind: 'soldier', camo: 'flora', helm: 'flora', vest: 0x3e4531, gun: 'ak', hood: 0x24271f, band: 0xf2f2f2 },
-  soldier_iq: { sex: 'm', kind: 'soldier', camo: 'olive', helm: 'olive', vest: 0x6d6244, gun: 'ak', hood: 0x8a7a5a, dust: 0.5 },
-  jtac: { sex: 'm', kind: 'jtac', camo: 'multi', vest: 0x7a6c4e, flag: 'us', headset: 1, shades: 1, radio: 1 },
   jtac_ukraine: { sex: 'm', kind: 'jtac', camo: 'steppe', vest: 0x5d6347, flag: 'ukraine', headset: 1, radio: 1, skinTint: 0xfff4ec },
   jtac_nato: { sex: 'f', kind: 'jtac', camo: 'shards', vest: 0x4a5540, flag: 'nato', headset: 1, radio: 1 },
-  crew: { sex: 'm', kind: 'crew', camo: 'coverall', headset: 1, safety: 1, flag: 'us' },
+  crew_ukraine: { sex: 'm', kind: 'crew', camo: 'steppe', headset: 1, safety: 1, flag: 'ukraine' },
+  crew_se: { sex: 'm', kind: 'crew', camo: 'shards', headset: 1, safety: 1, flag: 'sv' },
+  officer_se: { sex: 'm', kind: 'officer', camo: 'shards', cap: 0x3f4a35, flag: 'sv', skinTint: 0xffeee0 },
+  officer_fi: { sex: 'm', kind: 'officer', camo: 'flora', cap: 0x4a5138, flag: 'fi', skinTint: 0xfff0e6, brow: 1 },
+  officer_ukraine: { sex: 'm', kind: 'officer', camo: 'steppe', cap: 0x4d5540, flag: 'ukraine', skinTint: 0xfff0e4, brow: 1 },
+  officer_nato: { sex: 'm', kind: 'officer', camo: 'multi', cap: 0x6d6448, flag: 'nato' },
   crew_f: { sex: 'f', kind: 'crew', camo: 'coverall', headset: 1, safety: 1, flag: 'nato' },
-  officer: { sex: 'm', kind: 'officer', camo: 'multi', cap: 0x6d6448, flag: 'us', skinTint: 0xe8c4a8 },
 };
 
 export class Character {
@@ -233,8 +241,8 @@ export class Character {
   // rigid parts are modelled in rest pose model space and hang on one bone
   part(bone, geo, mat) { const m = geo.isObject3D ? geo : new THREE.Mesh(geo, mat); const r = this.rig.rest[bone]; const w = new THREE.Group(); w.position.set(-r.x, -r.y, -r.z); w.add(m); this.rig.bone[bone].add(w); m.traverse((x) => { x.castShadow = true; x.receiveShadow = true; }); return m; }
   build() {
-    const d = this.def, meta = this.src.meta, R = this.rig.rest, e = meta.eyes, eyeY = e.L.c[1], eyeZ = e.L.c[2], S0 = meta.skull;
-    const skinMat = new THREE.MeshPhysicalMaterial({ map: this.src.skin, color: d.skinTint ?? 0xffffff, roughness: 0.56, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xc05540), envMapIntensity: 0.7 });
+    const d = this.def, meta = this.src.meta, R = this.rig.rest, e = meta.eyes, eyeY = e.L.c[1], eyeZ = e.L.c[2], S0 = meta.skull; this.eyeY = eyeY;
+    const skinMat = new THREE.MeshPhysicalMaterial({ map: this.src.skin, color: d.skinTint ?? 0xffffff, roughness: 0.56, sheen: 0.22, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xb06a58), envMapIntensity: 0.7 });
     const pilot = d.kind === 'pilot';
     if (d.kind !== 'cockpit') {
       this.head = this.skin('head', skinMat); this.skin('teethU', M('teeth', () => new THREE.MeshStandardMaterial({ color: 0xe6ddcc, roughness: 0.35 }))); this.skin('teethL', mats.teeth); this.skin('tongue', M('tongue', () => new THREE.MeshStandardMaterial({ color: 0xa8504a, roughness: 0.45 })));
@@ -244,7 +252,7 @@ export class Character {
       const lash = new Kit().col(0x0c0908); for (const s of ['L', 'R']) { const m = s === 'L' ? 1 : -1, c = e[s].c, r = e[s].r * 1.02; lash.pipe([-0.62, -0.3, 0, 0.3, 0.62].map((a) => [c[0] + S(a) * r * 1.0, c[1] + r * (0.36 - a * a * 0.42), c[2] + Math.cos(a) * r * 0.99]), 0.0009, 12, 5); void m; } this.part('head', lash.build(), M('lash', () => new THREE.MeshStandardMaterial({ color: 0x14100d, roughness: 0.9 })));
     }
     this.skin(pilot || d.kind === 'cockpit' ? 'suit' : 'uniform', cloth(pilot || d.kind === 'cockpit' ? d.suit : d.camo, { dust: pilot ? 0.04 : d.dust }));
-    this.skin('boots', leather(pilot || d.kind === 'crew' || d.kind === 'cockpit' ? 0x2a2522 : d.dust ? 0x8c7450 : 0x3a332a));
+    this.skin('boots', leather(pilot || d.kind === 'crew' || d.kind === 'cockpit' ? 0x171514 : d.dust ? 0x8c7450 : 0x2a251f));
     if (d.kind === 'crew' || d.kind === 'officer') this.skin('hands', skinMat); else this.skin('gloves', pilot || d.kind === 'cockpit' ? M('glove', () => triMat({ color: 0x5c6349, nor: TEX.leather.nor, norScale: 9, norK: 0.7, rough: 0.8, side: THREE.DoubleSide })) : web(d.dust ? 0x7a6a4a : 0x2c2d28, false));
     if (d.hood && this.head) this.skin('hood', web(d.hood, false));
     const ch = R.chest, sp = R.spine, nk = R.neck, zF = 0.185, zB = -0.13, cy = (ch.y + nk.y) / 2, bodyZ = ch.z;
@@ -278,7 +286,14 @@ export class Character {
       const c = nk, k = new Kit().col(1, 1, 1); for (let i = 0; i < 4; i++) k.add(new THREE.TorusGeometry(0.075 + i * 0.008, 0.021, 8, 28), [0, c.y + 0.058 - i * 0.021, c.z + 0.016 + i * 0.006], [Math.PI / 2 + 0.22 + i * 0.05, 0, i * 0.7], [1, 1.12, 1]); this.part('neck', k.build(), M('scarf', () => triMat({ map: camo('desert'), scale: 3, nor: TEX.fabric.nor, norScale: 9, norK: 1.2, rough: 0.95, vertexColors: true }))); this.cap(S0, d.vest);
     }
     if (d.cap) this.cap(S0, d.cap);
-    if (d.kind === 'crew') { const k = new Kit().col(1, 1, 1); for (const s of [1, -1]) k.pipe([[s * 0.10, sp.y + 0.0, F - 0.03], [s * 0.105, cy, F - 0.0], [s * 0.11, nk.y + 0.0, bodyZ + 0.06], [s * 0.10, nk.y + 0.012, bodyZ - 0.04], [s * 0.10, cy, B + 0.005], [s * 0.10, sp.y, B + 0.03]], 0.0125, 40, 6); k.add(new THREE.TorusGeometry(0.155, 0.0125, 6, 40), [0, sp.y + 0.005, bodyZ + 0.02], [Math.PI / 2, 0, 0], [1.02, 0.96, 1]); this.part('chest', k.build(), M('hiviz', () => new THREE.MeshStandardMaterial({ color: 0xd8f000, emissive: 0x465000, roughness: 0.6 }))); }
+    if (d.kind === 'officer') this.badges(d, cy, F);
+    if (d.safety) { // warning vest with silver bands, a zip and a radio
+      this.skin('vest', M('hiviz', () => { const m = new THREE.MeshStandardMaterial({ color: 0xcfe600, emissive: 0x2c3400, roughness: 0.72, normalMap: TEX.fabric.nor, normalScale: new THREE.Vector2(0.5, 0.5) }); m.onBeforeCompile = (q) => { q.uniforms.uB = { value: new THREE.Vector3(sp.y + 0.02, cy - 0.03, 0.10) }; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 uB;').replace('#include <color_fragment>', `#include <color_fragment>
+        float band=step(abs(vRest.y-uB.x),.024)+step(abs(vRest.y-uB.y),.024)*step(vRest.y,uB.y+.03)+step(abs(abs(vRest.x)-uB.z),.022)*step(uB.y,vRest.y); float zip=step(abs(vRest.x),.004)*step(0.,vRest.z); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.74,.76),clamp(band,0.,1.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06),zip);`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-clamp(band,0.,1.);'); }; m.customProgramCacheKey = () => 'hiviz'; return m; }));
+      const k = new Kit().col(0.10, 0.11, 0.11).rbox(0.055, 0.12, 0.034, [0.125, cy + 0.01, F - 0.012], [-0.10, 0.42, 0], 0.008).col(0.3, 0.32, 0.32).rbox(0.034, 0.026, 0.006, [0.128, cy + 0.035, F + 0.008], [-0.10, 0.42, 0], 0.002).col(0.08, 0.08, 0.08).tube(0.005, 0.004, 0.09, [0.140, cy + 0.11, F - 0.028], 8, 'y'); this.part('chest', k.build(), plastic(0xffffff, 0.6));
+    } else if (d.kind === 'crew') { // an identity card on a neck band
+      const k = new Kit().col(0.10, 0.22, 0.50); for (const s of [1, -1]) k.pipe([[s * 0.062, nk.y + 0.012, bodyZ + 0.035], [s * 0.050, cy + 0.045, F - 0.052], [s * 0.008, cy - 0.055, F - 0.004]], 0.0038, 16, 5); k.col(0.92, 0.93, 0.94).rbox(0.054, 0.082, 0.003, [0, cy - 0.105, F + 0.001], [-0.08, 0, 0], 0.001).col(0.12, 0.28, 0.55).box(0.050, 0.016, 0.002, [0, cy - 0.076, F + 0.001], [-0.08, 0, 0]).col(0.5, 0.36, 0.28).box(0.020, 0.026, 0.002, [-0.010, cy - 0.108, F + 0.003], [-0.08, 0, 0]); this.part('chest', k.build(), plastic(0xffffff, 0.5));
+    }
     if (d.flag && d.kind !== 'pilot') { const f = decal(0.075, 0.047, flagTex(d.flag), { seg: 6, bend: 6 }); this.sleevePatch('L', f); }
     if (d.gun) { this.gun = new THREE.Mesh(rifleGeo(d.gun), M('gun', () => triMat({ vertexColors: true, nor: TEX.metal.nor, norScale: 4, norK: 0.25, rough: 0.5, metal: 0.45, wear: 0.15 }))); this.gun.castShadow = true; this.group.add(this.gun); }
     if (d.wands) for (const s of 'LR') { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.38, 12), new THREE.MeshStandardMaterial({ color: 0xff5520, emissive: 0xff4310, emissiveIntensity: 3 })); const m = V().copy(this.rig['palm' + s]).multiplyScalar(0.03), h = this.rig.rest['middle1' + s].clone().sub(this.rig.rest['hand' + s]); const ax = V().crossVectors(this.rig['palm' + s], h).normalize().multiplyScalar(s === 'L' ? -1 : 1); w.quaternion.setFromUnitVectors(UP, ax); w.position.copy(h).add(m).addScaledVector(ax, 0.16); this.rig.bone['hand' + s].add(w); }
@@ -287,8 +302,15 @@ export class Character {
   limbBand(b, c, at, r, h, col) { const p = this.rig.rest[b].clone().lerp(this.rig.rest[c], at), g = new THREE.CylinderGeometry(r, r * 0.97, h, 24, 1, true); const m = new THREE.Mesh(g, M('band' + col, () => triMat({ color: col, nor: TEX.fabric.nor, norScale: 10, norK: 0.8, rough: 0.8, side: THREE.DoubleSide }))); m.position.copy(p); m.quaternion.setFromUnitVectors(UP, this.rig.rest[c].clone().sub(this.rig.rest[b]).normalize()); this.part(b, m); }
   goggles(y, r) { const c = this.src.meta.skull.c, g = new THREE.Group(), z = c[2] + r[2] * 0.86; const f = new Kit().col(0x23241f).rbox(0.155, 0.066, 0.05, [0, y, z + 0.018], [-0.42, 0, 0], 0.016); g.add(new THREE.Mesh(f.build(), plastic(0xffffff, 0.7))); const l = new Kit().rbox(0.138, 0.05, 0.03, [0, y + 0.0045, z + 0.0345], [-0.42, 0, 0], 0.013); g.add(new THREE.Mesh(l.build(), glass(0x20262b, 1))); const s = new THREE.Mesh(new THREE.TorusGeometry(1, 0.011, 8, 48), web(0x35352c, false)); s.scale.set(r[0] + 0.026, r[2] + 0.026, 1.4); s.rotation.x = Math.PI / 2 + 0.12; s.position.set(0, y - 0.022, c[2] - 0.002); g.add(s); return g; }
   headset(S0, y, z, col) { const c = S0.c, r = S0.r, k = new Kit().col(1, 1, 1); for (const s of [1, -1]) k.cyl(0.034, 0.038, 0.034, [s * (r[0] + 0.012), y - 0.012, c[2] - 0.008], [0, 0, s * Math.PI / 2], 24).col(0.6, 0.6, 0.6).cyl(0.026, 0.026, 0.01, [s * (r[0] + 0.033), y - 0.012, c[2] - 0.008], [0, 0, s * Math.PI / 2], 24).col(1, 1, 1); k.pipe(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [Math.cos(a) * (r[0] + 0.016), c[1] + S(a) * (r[1] + 0.014) - 0.004, c[2] - 0.008]; }), 0.0065, 40, 8); k.col(0.4, 0.4, 0.4).pipe([[r[0] + 0.02, y - 0.03, c[2] + 0.01], [r[0] + 0.006, y - 0.075, z - 0.015], [0.030, y - 0.082, z + 0.022]], 0.0024).sph(0.008, [0.024, y - 0.082, z + 0.026], [1.3, 1, 1]); this.part('head', k.build(), plastic(col, 0.6)); }
-  cap(S0, col) { const c = S0.c, r = S0.r, k = new Kit().col(1, 1, 1), n = 18, seg = 40, pos = [], idx = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= seg; i++) { const a = i / seg * 6.2832, e = Math.PI / 2 - j / n * (Math.PI / 2 - 0.30), h = 0.012 + 0.012 * sstep(0.4, 1, S(e)); pos.push(c[0] + (r[0] + h) * Math.cos(e) * S(a), c[1] + (r[1] + h) * S(e), c[2] + (r[2] + h) * Math.cos(e) * Math.cos(a)); if (j < n && i < seg) { const q = j * (seg + 1) + i; idx.push(q, q + seg + 1, q + 1, q + 1, q + seg + 1, q + seg + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); k.add(g);
-    const b = new THREE.CylinderGeometry(1, 1, 0.05, 32, 1, false, -1.15, 2.3); k.add(b, [0, c[1] + r[1] * 0.31, c[2] + r[2] * 0.62], [0.16, 0, 0], [0.074, 0.09, 0.105]).col(0.8, 0.8, 0.8).sph(0.007, [0, c[1] + r[1] + 0.022, c[2]]); this.part('head', k.build(), M('cap' + col, () => triMat({ color: col, nor: TEX.fabric.nor, norScale: 9, norK: 0.8, rough: 0.92, vertexColors: true, side: THREE.DoubleSide }))); }
+  // chest pockets, name tapes, rank and a pen on a field uniform
+  badges(d, cy, F) {
+    const k = new Kit(), m = new Kit(), y = cy - 0.02, z = F - 0.026;
+    for (const s of [1, -1]) { k.col(0.94, 0.94, 0.94).rbox(0.100, 0.110, 0.020, [s * 0.086, y - 0.03, z], [-0.08, s * 0.36, 0], 0.007).col(0.80, 0.80, 0.80).rbox(0.106, 0.034, 0.026, [s * 0.086, y + 0.018, z], [-0.08, s * 0.36, 0], 0.006); m.col(0.09, 0.10, 0.08).rbox(0.088, 0.020, 0.008, [s * 0.084, y + 0.050, z - 0.001], [-0.14, s * 0.36, 0], 0.002); m.col(0.62, 0.62, 0.58).box(0.046, 0.006, 0.003, [s * 0.0855, y + 0.050, z + 0.004], [-0.14, s * 0.36, 0]); }
+    k.col(0.85, 0.85, 0.85).rbox(0.030, 0.30, 0.010, [0, y - 0.05, F - 0.012], [-0.06, 0, 0], 0.004); m.col(0.05, 0.06, 0.12).rbox(0.007, 0.05, 0.007, [0.112, y + 0.026, z + 0.012], [-0.08, 0.36, 0], 0.002).col(0.78, 0.64, 0.24); for (const q of [-0.012, 0, 0.012]) m.sph(0.0045, [0, y + 0.03 + q, F - 0.004]);
+    this.part('chest', k.build(), M('pk' + d.camo, () => triMat({ map: camo(d.camo), scale: 1.6, nor: TEX.fabric.nor, norScale: 9, norK: 1, rough: 0.92, vertexColors: true }))); this.part('chest', m.build(), M('badge', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })));
+  }
+  cap(S0, col) { const c = S0.c, r = S0.r, k = new Kit().col(1, 1, 1), n = 18, seg = 40, pos = [], idx = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= seg; i++) { const a = i / seg * 6.2832, e = Math.PI / 2 - j / n * (Math.PI / 2 - 0.30), h = 0.012 + 0.012 * sstep(0.4, 1, S(e)); const w = Math.pow(Math.max(0, Math.cos(e)), 0.62), u = S(e) > 0.62 ? 0.62 + 0.27 * (1 - Math.exp(-(S(e) - 0.62) / 0.16)) : S(e); pos.push(c[0] + (r[0] + h) * w * S(a) * 0.985, c[1] + (r[1] + h) * u + 0.006, c[2] + (r[2] + h) * w * Math.cos(a) * 0.985); if (j < n && i < seg) { const q = j * (seg + 1) + i; idx.push(q, q + seg + 1, q + 1, q + 1, q + seg + 1, q + seg + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); k.add(g);
+    const b = new THREE.CylinderGeometry(1, 1, 0.05, 32, 1, false, -1.15, 2.3); k.add(b, [0, c[1] + r[1] * 0.31, c[2] + r[2] * 0.62], [0.16, 0, 0], [0.074, 0.09, 0.105]).col(0.8, 0.8, 0.8).sph(0.007, [0, c[1] + r[1] * 0.90 + 0.012, c[2]]); this.part('head', k.build(), M('cap' + col, () => triMat({ color: col, nor: TEX.fabric.nor, norScale: 9, norK: 0.8, rough: 0.92, vertexColors: true, side: THREE.DoubleSide }))); }
   pilotGear(d) {
     const R = this.rig.rest, meta = this.src.meta, S0 = meta.skull, c = S0.c, r = S0.r, e = meta.eyes.L.c, ch = R.chest, sp = R.spine, nk = R.neck, F = ch.z + (d.sex === 'f' ? 0.165 : 0.158), B = ch.z - 0.115, cy = (ch.y + nk.y) / 2, k = new Kit();
     this.skin('vest', web(0x4d5341, false));

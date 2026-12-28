@@ -8,6 +8,10 @@ const draw = {
     const cw = w * 0.42, ch = h * 7 / 13; g.fillStyle = '#3a3b6e'; g.fillRect(0, 0, cw, ch); g.fillStyle = '#fff';
     for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) star(g, cw * (c + (r % 2 ? 1 : 0.5)) / 6, ch * (r + 0.65) / 9.3, h * 0.028);
   },
+  fi(g, w, h) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#003580'; g.fillRect(w * 5 / 18, 0, w / 6, h); g.fillRect(0, h * 4 / 11, w, h * 3 / 11); },
+  no(g, w, h) { g.fillStyle = '#ba0c2f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w * 6 / 22, 0, w * 4 / 22, h); g.fillRect(0, h * 6 / 16, w, h * 4 / 16); g.fillStyle = '#00205b'; g.fillRect(w * 7 / 22, 0, w * 2 / 22, h); g.fillRect(0, h * 7 / 16, w, h * 2 / 16); },
+  dk(g, w, h) { g.fillStyle = '#c8102e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w * 12 / 37, 0, w * 4 / 37, h); g.fillRect(0, h * 12 / 28, w, h * 4 / 28); },
+  pl(g, w, h) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#dc143c'; g.fillRect(0, h / 2, w, h / 2); },
   ukraine(g, w, h) { g.fillStyle = '#1f5fbf'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#ffd500'; g.fillRect(0, h / 2, w, h / 2); },
   nato(g, w, h) {
     g.fillStyle = '#12337d'; g.fillRect(0, 0, w, h); const x = w / 2, y = h / 2, R = h * 0.27;

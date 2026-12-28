@@ -11,12 +11,12 @@ func env(m map[string]string) func(string) string { return func(k string) string
 
 func TestPrecedence(t *testing.T) {
 	f := filepath.Join(t.TempDir(), "c.json")
-	os.WriteFile(f, []byte(`{"port": 1000, "listen": "0.0.0.0", "theme": "desert", "demoAfter": "30s"}`), 0o600)
-	c, err := Load([]string{"-config", f, "-port", "3000"}, env(map[string]string{"GRIPEN_PORT": "2000", "GRIPEN_THEME": "arctic"}), io.Discard)
+	os.WriteFile(f, []byte(`{"port": 1000, "listen": "0.0.0.0", "theme": "day", "demoAfter": "30s"}`), 0o600)
+	c, err := Load([]string{"-config", f, "-port", "3000"}, env(map[string]string{"GRIPEN_PORT": "2000", "GRIPEN_THEME": "amber"}), io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Port != 3000 || c.Theme != "arctic" || c.Listen != "0.0.0.0" || c.DemoAfter.String() != "30s" {
+	if c.Port != 3000 || c.Theme != "amber" || c.Listen != "0.0.0.0" || c.DemoAfter.String() != "30s" {
 		t.Fatalf("wrong precedence: %+v", c)
 	}
 }

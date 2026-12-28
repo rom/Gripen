@@ -5,5 +5,5 @@ import "embed"
 
 // Files is everything the browser loads.
 //
-//go:embed index.html favicon.svg manifest.webmanifest css js i18n assets
+//go:embed index.html favicon.svg manifest.webmanifest css js i18n fonts assets
 var Files embed.FS

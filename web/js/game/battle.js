@@ -19,17 +19,23 @@ const BUILDS = { cp: 'command' }, HELO = new Set(['mi8', 'ka52', 'il76']), WAGON
 export const JETS = new Set(['su25', 'su27', 'su35', 'su57', 'su34', 'mig29', 'mig35', 'mig31', 'tu95', 'tu160', 'a50', 'shahed', 'orlan', 'hunter', 'kh', 'gripenC', 'gripenE', 'f18', 'f16pl', 'f35fi', 'f35dk', 'f35no', 'erieye', 'globaleye', 'tankerJet', 'liner', 'parked']);
 
 export class Battle {
+  // counts ammunition for a load: called again when the pilot changes it
+  arm(load) {
+    this.load = load; const v = VARIANTS[this.variant], a = this.D.ammo, n = stationsOf(v.e); this.ammo = { gun: Math.round(v.gun * 2 * a), flares: Math.round(v.flares * a) }; this.pods = new Set(); this.slots = [];
+    for (const s of SLOTS) { const id = this.load[s]; if (!id) continue; const w = ARMS[id]; if (w.fx) this.pods.add(w.fx); if (w.g === 'gun') this.ammo.gun += Math.round(w.rounds * 2 * a); else if (w.g !== 'pod' && w.g !== 'tank') { this.ammo[id] = (this.ammo[id] || 0) + Math.max(1, Math.round(w.n * n[s] * a)); if (!this.slots.includes(id)) this.slots.push(id); } }
+    this.full = { ...this.ammo }; this.gunN = v.gun ? 1 : 0; for (const s of SLOTS) if (ARMS[this.load[s]]?.g === 'gun') this.gunN += n[s] > 1 && s !== 'belly' ? 2 : 1;
+  }
   constructor(o) { // world, scene, fx, trails, mission, country, variant, load, diff, emit, jet, demo
     Object.assign(this, o); this.D = DIFFS[o.diff]; this.t = 0; this.units = []; this.bullets = []; this.missiles = []; this.bombs = []; this.decoys = []; this.mines = []; this.queue = []; this.pending = [];
     this.score = 0; this.kills = {}; this.killCount = 0; this.airKills = 0; this.shots = 0; this.hits = 0; this.civil = 0; this.ff = 0; this.reached = {}; this.lost = {}; this.combo = 0; this.comboT = 0; this.par = 0; this.killPts = 0; this.state = 'play'; this.r = rng(hash(o.mission.id));
     this.group = new THREE.Group(); this.scene.add(this.group); this.radar = true; this.order = 'cover'; this.marks = {}; this.done = {};
-    const v = VARIANTS[this.variant], a = this.D.ammo, n = stationsOf(v.e); this.ammo = { gun: Math.round(v.gun * 2 * a), flares: Math.round(v.flares * a) }; this.pods = new Set(); this.slots = [];
-    for (const s of SLOTS) { const id = this.load[s]; if (!id) continue; const w = ARMS[id]; if (w.fx) this.pods.add(w.fx); if (w.g === 'gun') this.ammo.gun += Math.round(w.rounds * 2 * a); else if (w.g !== 'pod' && w.g !== 'tank') { this.ammo[id] = (this.ammo[id] || 0) + Math.max(1, Math.round(w.n * n[s] * a)); if (!this.slots.includes(id)) this.slots.push(id); } }
-    this.full = { ...this.ammo }; this.gunN = v.gun ? 1 : 0; for (const s of SLOTS) if (ARMS[this.load[s]]?.g === 'gun') this.gunN += n[s] > 1 && s !== 'belly' ? 2 : 1;
+    this.arm(this.load); const v = VARIANTS[this.variant];
     const jet = this.jet, B = this; this.me = { me: true, id: -1, side: 'f', type: v.e ? 'gripenE' : 'gripenC', K: { ...UNITS[v.e ? 'gripenE' : 'gripenC'], rcs: 0.75 }, jet, alive: true, known: 0, h: 2, rad: 7, tag: 'me', get x() { return jet.pos.x; }, get y() { return jet.pos.y; }, get z() { return jet.pos.z; }, get v() { return jet.speed; }, get yaw() { return PI - jet.hdg; }, get inc() { return B.incoming; } };
     for (const q of this.world.roadList) { q.cum = [0]; for (let i = 1; i < q.pts.length; i++) q.cum[i] = q.cum[i - 1] + Math.hypot(q.pts[i].x - q.pts[i - 1].x, q.pts[i].z - q.pts[i - 1].z); }
     this.objs = o.mission.goals.map((g) => ({ ...g, done: false, failed: false, n0: 0 }));
     for (const s of o.mission.units) if (s.t) { this.pending.push({ ...s }); for (const g of this.objs) if (g.tag === s.tag) g.n0 += this.count(s); } else this.spawn(s);
+    // wingmen join up on our wing, or are already in the air above the base
+    for (const s of o.mission.wings || []) { const p = jet.pos, n = s.slot || 0, h = jet.hdg, d = jet.ground ? 1500 + n * 500 : 260 + n * 120, k = (n % 2 ? 1 : -1) * 180; this.spawn({ ...s, wing: 1, at: [p.x - Math.sin(h) * d + Math.cos(h) * k, p.z + Math.cos(h) * d + Math.sin(h) * k], yaw: PI - h, alt: jet.ground ? 900 : Math.max(500, p.y - 40) }); }
     this.pools(); this.sense(0);
   }
   count(s) { return s.side === 'f' || s.side === 'n' ? s.n || 1 : Math.max(1, Math.round((s.n || 1) * (s.n > 2 && !s.exact ? this.D.foe : 1))); }

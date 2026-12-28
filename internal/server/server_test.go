@@ -58,7 +58,7 @@ func token(t *testing.T, s *Server) string {
 }
 
 func score(tok string, n int) string {
-	return fmt.Sprintf(`{"name":"Ada","score":%d,"difficulty":"normal","country":"us","campaign":"kuwait","level":3,"token":%q}`, n, tok)
+	return fmt.Sprintf(`{"name":"Ada","score":%d,"difficulty":"normal","country":"ukraine","variant":"E","campaign":"gotland","level":3,"token":%q}`, n, tok)
 }
 
 func TestScoreFlow(t *testing.T) {

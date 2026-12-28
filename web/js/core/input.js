@@ -2,7 +2,7 @@
 import { settings, KEYS, keysOf } from './settings.js';
 
 const clamp = (v, a = -1, b = 1) => Math.min(b, Math.max(a, v));
-const PAD = { 0: 'fire', 1: 'flare', 2: 'next', 3: 'target', 4: 'yawL', 5: 'yawR', 7: 'gun', 6: 'zoom', 8: 'map', 9: 'pause', 10: 'nvg', 11: 'camera', 12: 'thrUp', 13: 'thrDn', 14: 'prev', 15: 'brake' };
+const PAD = { 0: 'fire', 1: 'flare', 2: 'next', 3: 'target', 4: 'near', 5: 'wing', 7: 'gun', 6: 'zoom', 8: 'map', 9: 'pause', 10: 'nvg', 11: 'camera', 12: 'thrUp', 13: 'thrDn', 14: 'gear', 15: 'brake' };
 export class Input {
   constructor() {
     this.down = new Set(); this.hits = []; this.mouse = { dx: 0, dy: 0, gun: false, locked: false, wheel: 0 }; this.touch = { x: 0, y: 0, thr: null, on: new Set() }; this.pad = { x: 0, y: 0, lx: 0, ly: 0, on: new Set() }; this.active = false; this.capture = null; this.kind = 'keys'; this.dead = { x: 0, y: 0 };
@@ -41,7 +41,7 @@ export class TouchUI {
     const pad = mk('t-pad'), nub = document.createElement('i'); pad.append(nub); let id = null, ox = 0, oy = 0; const T = input.touch; const mv = (e) => { const r = pad.clientWidth * 0.42, x = clamp((e.clientX - ox) / r), y = clamp((e.clientY - oy) / r); T.x = x; T.y = y; nub.style.transform = `translate(${x * r}px,${y * r}px)`; input.kind = 'touch'; };
     pad.addEventListener('pointerdown', (e) => { id = e.pointerId; pad.setPointerCapture(id); const b = pad.getBoundingClientRect(); ox = b.left + b.width / 2; oy = b.top + b.height / 2; mv(e); }); pad.addEventListener('pointermove', (e) => { if (e.pointerId === id) mv(e); }); const up = (e) => { if (e.pointerId !== id) return; id = null; T.x = T.y = 0; nub.style.transform = ''; }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
     const thr = this.thr = mk('t-thr'), bar = document.createElement('i'); thr.append(bar); this.bar = bar; const tm = (e) => { const b = thr.getBoundingClientRect(); T.thr = clamp(1 - (e.clientY - b.top) / b.height, 0, 1); }; thr.addEventListener('pointerdown', (e) => { thr.setPointerCapture(e.pointerId); tm(e); }); thr.addEventListener('pointermove', (e) => { if (e.buttons) tm(e); });
-    this.btns = {}; for (const [a, c] of [['gun', 'big'], ['fire', 'mid'], ['next', ''], ['target', ''], ['flare', ''], ['zoom', ''], ['camera', 'sm'], ['nvg', 'sm'], ['pause', 'sm']]) { const b = this.btns[a] = mk(`t-btn t-${a} ${c}`, labels[a]); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); T.on.add(a); input.hits.push(a); b.classList.add('on'); input.kind = 'touch'; }); const off = () => { T.on.delete(a); b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
+    this.btns = {}; for (const [a, c] of [['gun', 'big'], ['fire', 'mid'], ['next', ''], ['target', ''], ['flare', ''], ['gear', ''], ['brake', ''], ['probe', 'sm'], ['wing', 'sm'], ['auto', 'sm'], ['camera', 'sm'], ['map', 'sm'], ['pause', 'sm']]) { const b = this.btns[a] = mk(`t-btn t-${a} ${c}`, labels[a]); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); T.on.add(a); input.hits.push(a); b.classList.add('on'); input.kind = 'touch'; }); const off = () => { T.on.delete(a); b.classList.remove('on'); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   update(thr) { this.bar.style.height = `${thr * 100}%`; }

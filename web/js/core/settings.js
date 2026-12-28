@@ -1,13 +1,14 @@
 // Player settings, kept in the browser. Defaults can come from the server.
 const KEY = 'gripen.settings.v1', PROG = 'gripen.progress.v1';
 export const KEYS = { // action: default key codes
-  pull: ['ArrowDown'], push: ['ArrowUp'], left: ['ArrowLeft'], right: ['ArrowRight'], yawL: ['KeyA'], yawR: ['KeyD'], thrUp: ['KeyW', 'PageUp'], thrDn: ['KeyS', 'PageDown'], brake: ['KeyB'],
-  gun: ['Space'], fire: ['Enter', 'KeyF'], next: ['KeyE'], prev: ['KeyR'], target: ['KeyT', 'Tab'], flare: ['KeyC'], zoom: ['KeyZ'], camera: ['KeyV'], nvg: ['KeyN'], map: ['KeyM'],
-  lookL: ['KeyJ'], lookR: ['KeyL'], lookU: ['KeyI'], lookD: ['KeyK'], w1: ['Digit1'], w2: ['Digit2'], w3: ['Digit3'], w4: ['Digit4'], w5: ['Digit5'], eject: ['KeyX'], pause: ['Escape', 'KeyP'], help: ['F1', 'KeyH'],
+  pull: ['ArrowDown'], push: ['ArrowUp'], left: ['ArrowLeft'], right: ['ArrowRight'], yawL: ['KeyA'], yawR: ['KeyD'], thrUp: ['KeyW', 'PageUp'], thrDn: ['KeyS', 'PageDown'], brake: ['KeyB'], gear: ['KeyG'],
+  gun: ['Space'], fire: ['Enter', 'KeyF'], next: ['KeyE'], prev: ['KeyR'], target: ['KeyT', 'Tab'], near: ['KeyX'], flare: ['KeyC'], wing: ['KeyQ'], radar: ['KeyY'], probe: ['KeyU'], auto: ['KeyO'], drop: ['Backspace'],
+  zoom: ['KeyZ'], camera: ['KeyV'], nvg: ['KeyN'], map: ['KeyM'], lookL: ['KeyJ'], lookR: ['KeyL'], lookU: ['KeyI'], lookD: ['KeyK'], w1: ['Digit1'], w2: ['Digit2'], w3: ['Digit3'], w4: ['Digit4'], w5: ['Digit5'], eject: ['Delete'], pause: ['Escape', 'KeyP'], help: ['F1', 'KeyH'],
 };
-export const DEFAULTS = { lang: '', theme: 'hud', text: 1, hud: '#5dff8f', hudScale: 1, quality: 'auto', difficulty: 'normal', country: 'us', master: 0.8, music: 0.55, sfx: 0.9, voice: 0.8, speech: true, mouse: 'aim', sens: 1, invert: false, assist: 'auto', fov: 64, shake: 1, units: 'metric', films: true, motion: true, vibrate: true, touch: 'auto', lefty: false, name: '', keys: {}, fps: false, subtitles: true };
+export const DEFAULTS = { lang: '', theme: 'night', text: 1, hud: '#5dff8f', hudScale: 1, quality: 'auto', difficulty: 'normal', country: 'se', variant: 'E', livery: 'gripen', loads: {}, master: 0.8, music: 0.55, sfx: 0.9, voice: 0.8, speech: true, mouse: 'aim', sens: 1, invert: false, assist: 'auto', fov: 64, shake: 1, units: 'metric', films: true, motion: true, vibrate: true, touch: 'auto', lefty: false, name: '', keys: {}, fps: false, subtitles: true };
 const read = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 export const settings = read(KEY, DEFAULTS);
+if (!['se', 'ukraine', 'nato'].includes(settings.country)) settings.country = 'se';
 export const progress = read(PROG, { medals: {}, best: {}, flown: 0, kills: 0, last: '' });
 const subs = new Set();
 export const onSettings = (f) => { subs.add(f); return () => subs.delete(f); };

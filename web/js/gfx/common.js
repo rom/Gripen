@@ -79,6 +79,8 @@ export const CAMO = {
   olive: { style: 'blob', base: '#5a5b3e', c: ['#505237', '#65664a'] },
   suit: { style: 'plain', base: '#6d7159', c: [] },
   suitTan: { style: 'plain', base: '#93805e', c: [] },
+  suitSe: { style: 'plain', base: '#56604a', c: [] },
+  navy: { style: 'plain', base: '#2f3a4c', c: [] },
   coverall: { style: 'plain', base: '#5c6350', c: [] },
   tankSnow: { style: 'plain', base: '#c3c8c9', c: [] },
   tankGreen: { style: 'plain', base: '#4c5538', c: [] },

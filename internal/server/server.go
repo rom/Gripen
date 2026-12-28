@@ -39,13 +39,14 @@ const (
 	minSortie = 10 * time.Second
 	maxSortie = 3 * time.Hour
 	maxRate   = 4000
-	maxLevel  = 60
+	maxLevel  = 5
 )
 
 // Campaigns and countries the score API accepts.
 var (
-	Campaigns = []string{"hostomel", "convoy", "kuwait", "iraq", "suwalki"}
-	Countries = []string{"us", "ukraine", "nato"}
+	Campaigns = []string{"school", "finland", "lapland", "petersburg", "gotland", "baltic", "poland", "kaliningrad", "donbas", "crimea", "belarus", "suwalki"}
+	Countries = []string{"se", "ukraine", "nato"}
+	Variants  = []string{"", "C", "D", "E", "F"}
 )
 
 type asset struct {
@@ -136,6 +137,10 @@ func contentType(p string) string {
 		return "application/manifest+json"
 	case ".bin":
 		return "application/octet-stream"
+	case ".mp3":
+		return "audio/mpeg"
+	case ".woff2":
+		return "font/woff2"
 	case ".json":
 		return "application/json"
 	}
@@ -278,7 +283,7 @@ func (s *Server) scores(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case e.Name == "":
 		s.fail(w, http.StatusBadRequest, "name")
-	case !slices.Contains(config.Difficulties, e.Difficulty), !slices.Contains(Campaigns, e.Campaign), !slices.Contains(Countries, e.Country), e.Level < 1, e.Level > maxLevel, e.Score < 1:
+	case !slices.Contains(config.Difficulties, e.Difficulty), !slices.Contains(Campaigns, e.Campaign), !slices.Contains(Countries, e.Country), !slices.Contains(Variants, e.Variant), e.Level < 1, e.Level > maxLevel, e.Score < 1:
 		s.fail(w, http.StatusBadRequest, "fields")
 	default:
 		if !s.spend(in.Token, e.Score) {

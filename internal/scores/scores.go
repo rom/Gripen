@@ -26,6 +26,7 @@ type Entry struct {
 	Score      int       `json:"score"`
 	Difficulty string    `json:"difficulty"`
 	Country    string    `json:"country"`
+	Variant    string    `json:"variant,omitempty"`
 	Campaign   string    `json:"campaign"`
 	Level      int       `json:"level"`
 	Date       time.Time `json:"date"`

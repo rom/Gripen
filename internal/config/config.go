@@ -112,7 +112,7 @@ func Default() Config {
 		Listen: "127.0.0.1", Port: 8080, DataDir: "data",
 		FrameAncestors: List{"'self'"}, TrustedProxies: List{"127.0.0.1/32", "::1/128"}, ScoreRate: 20,
 		ReadTimeout: Duration(15 * time.Second), IdleTimeout: Duration(2 * time.Minute), ShutdownTimeout: Duration(10 * time.Second),
-		LogLevel: "info", Theme: "hud", Difficulty: "normal", Quality: "auto", DemoAfter: Duration(90 * time.Second),
+		LogLevel: "info", Theme: "night", Difficulty: "normal", Quality: "auto", DemoAfter: Duration(90 * time.Second),
 		Sandbox: true,
 	}
 }
@@ -153,7 +153,7 @@ func (c *Config) flags(fs *flag.FlagSet) {
 }
 
 var (
-	themes    = []string{"hud", "desert", "arctic", "midnight", "contrast"}
+	themes    = []string{"night", "day", "splinter", "amber", "contrast"}
 	qualities = []string{"auto", "low", "medium", "high", "ultra"}
 	ancestor  = regexp.MustCompile(`^('self'|'none'|(https?://)?[A-Za-z0-9*][A-Za-z0-9.*-]*(:[0-9]{1,5}|:\*)?|\*|https?:|https?://\[[0-9a-fA-F:]+\](:[0-9]{1,5})?)$`)
 )
@@ -192,7 +192,7 @@ func Load(args []string, getenv func(string) string, out io.Writer) (*Config, er
 	fs := flag.NewFlagSet("gripen", flag.ContinueOnError)
 	fs.SetOutput(out)
 	fs.Usage = func() {
-		fmt.Fprint(out, "Gripen: close air support in the browser\n\nUsage: gripen [options]\n\nEvery option can also be set in the -config file or as GRIPEN_<NAME>.\n\n")
+		fmt.Fprint(out, "Gripen: fly the Saab JAS 39 in the browser\n\nUsage: gripen [options]\n\nEvery option can also be set in the -config file or as GRIPEN_<NAME>.\n\n")
 		fs.PrintDefaults()
 	}
 	register(fs, &c)

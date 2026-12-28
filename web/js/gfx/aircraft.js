@@ -100,7 +100,7 @@ const pylon = (tall) => once('py' + tall, () => { const k = new Kit(); k.col(0.4
 
 // --- operators -----------------------------------------------------------------
 export const OPERATORS = {
-  gripen: { se: { scheme: 'gripen', roundel: 'se', tag: 'F 7' }, us: { scheme: 'gripen', roundel: 'us', tag: 'USAF' }, nato: { scheme: 'gripen', roundel: 'nato', tag: 'NATO' }, cz: { scheme: 'gripen', roundel: 'nato' } },
+  gripen: { se: { scheme: 'gripen', roundel: 'se', tag: 'F 7' }, ukraine: { scheme: 'gripen', roundel: 'ua', tag: 'ЗСУ' }, nato: { scheme: 'gripen', roundel: 'nato', tag: 'NATO' }, cz: { scheme: 'gripen', roundel: 'nato' } },
   f18: { scheme: 'hornet', roundel: 'fi', number: 'HN-' }, f35fi: { scheme: 'stealth', roundel: 'fi', number: 'JF-' }, f35dk: { scheme: 'stealth', roundel: 'dk', number: 'L-' }, f35no: { scheme: 'stealth', roundel: 'no', number: '52' }, f16pl: { scheme: 'viper', roundel: 'pl', number: '40' },
   f35: { scheme: 'stealth', roundel: 'nato', number: 'NA-' }, f16: { scheme: 'viper', roundel: 'nato', number: '41' },
   su25: { scheme: 'frogfoot' }, su27: { scheme: 'flanker' }, su35: { scheme: 'su35' }, su34: { scheme: 'su34' }, su57: { scheme: 'felon' }, mig29: { scheme: 'fulcrum' }, mig35: { scheme: 'fulcrum' }, mig31: { scheme: 'foxhound' }, tu95: { scheme: 'bare' }, tu160: { scheme: 'white' }, a50: { scheme: 'bare' },
@@ -118,7 +118,7 @@ export class Aircraft {
   constructor(type, o = {}) {
     const frame = TYPE[type] || type, G = geometry(frame), F = this.F = G.F, g = this.group = new THREE.Group(); this.type = type; this.o = o; this.t = Math.random() * 10; this.burn = 0; this.gearK = o.gear ? 1 : 0; this.stores = [];
     const op = F.gripen ? { ...OPERATORS.gripen[o.country || 'se'] } : { roundel: 'ru', ...OPERATORS[type] }; if (F.gripen && o.livery && o.livery !== 'gripen') op.scheme = o.livery; if (o.operator) Object.assign(op, o.operator);
-    const num = F.gripen ? o.number || ({ se: '39' + (F.e ? '6' : '2') + '14', us: '391', nato: '9239' }[o.country || 'se']) : op.roundel === 'ru' ? (/shahed|orlan|hunter/.test(type) ? '' : String(o.number || 12 + (type.length * 7) % 60)) : (op.number || '') + (o.number || '');
+    const num = F.gripen ? o.number || ({ se: '39' + (F.e ? '6' : '2') + '14', ukraine: F.e ? '06' : '39', nato: '9239' }[o.country || 'se']) : op.roundel === 'ru' ? (/shahed|orlan|hunter/.test(type) ? '' : String(o.number || 12 + (type.length * 7) % 60)) : (op.number || '') + (o.number || '');
     const key = [frame, op.scheme, op.roundel, num, atlasSize].join(), atlas = once('atlas' + key, () => paintAtlas(F, op.scheme, { roundel: /shahed|orlan|hunter/.test(type) ? null : op.roundel, number: num, tag: op.tag, code: F.gripen ? num.slice(-2) : '', size: F.big || F.gripen ? atlasSize : Math.min(1024, atlasSize), numCol: type === 'su57' ? '#23282c' : undefined, ink: op.scheme === 'splinter' ? '#e6d27a' : undefined }));
     this.mat = once('mat' + key, () => jetMaterial(F, atlas, { rough: op.scheme === 'bare' ? 0.36 : op.scheme === 'white' ? 0.42 : 0.52, metal: op.scheme === 'bare' ? 0.6 : 0.15 }));
     const add = (geo, mat, sh = true) => { if (!geo) return null; const m = new THREE.Mesh(geo, mat); m.castShadow = sh; m.receiveShadow = sh; g.add(m); return m; };

@@ -36,7 +36,14 @@ export class World {
   }
   // built in steps so that the loading bar can move
   async build(step) {
-    this.layout(); await step(0.1); this.heights(); await step(0.3); this.ground(); await step(0.45); await this.sky(); await step(0.55); this.roads(); for (const a of [this.air, this.air2]) if (a) this.airfield(a); this.quay(); if (this.waterY !== undefined) this.water(); await step(0.65); this.towns(); await step(0.75); this.forests(); await step(0.92); this.clouds();
+    this.layout(); await step(0.1); this.heights(); await step(0.3); this.ground(); await step(0.45); await this.sky(); await step(0.55); this.roads(); for (const a of [this.air, this.air2]) if (a) this.airfield(a); this.quay(); if (this.waterY !== undefined) this.water(); await step(0.65); this.towns(); await step(0.75); this.forests(); await step(0.92); this.clouds(); this.makeChart();
+  }
+  // the map for the cockpit screens: land colours, water, hills, woods, roads
+  makeChart() {
+    const N = 640, cv = this.chart = document.createElement('canvas'); cv.width = cv.height = N; this.chartSize = SIZE; const g = cv.getContext('2d', { willReadFrequently: true }), im = g.createImageData(N, N), D = im.data, q = SIZE / N, snow = this.o.theater === 'lapland', land = snow ? [112, 124, 132] : [78, 92, 66], wood = snow ? [70, 92, 92] : [42, 68, 48];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = (i + 0.5) * q - HALF, z = (j + 0.5) * q - HALF, h = this.sample(x, z), k = (j * N + i) * 4; let c; if (this.waterY !== undefined && h < this.waterY) { const d = clamp(-h / 30); c = [lerp(48, 18, d), lerp(104, 58, d), lerp(134, 92, d)]; } else { const s = clamp(0.9 + (h - this.sample(x + q, z + q)) * 0.05, 0.6, 1.3) + Math.min(0.35, h / 900), w = this.woodAt(x, z) > 0.5 ? wood : land; c = w.map((v) => v * s); } D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255; }
+    g.putImageData(im, 0, 0); const P = (x, z) => [(x + HALF) / q, (z + HALF) / q]; g.lineJoin = 'round'; this.roadList.forEach((r, i) => { for (const [w, c] of r.rail || i === 2 ? [[2.2, '#1d2326'], [1, '#c9d0d0']] : [[3.2, '#1f2421'], [1.8, '#e2d79a']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let k = 0; k < r.pts.length; k += 6) g.lineTo(...P(r.pts[k].x, r.pts[k].z)); g.stroke(); } });
+    for (const [x, z, R] of this.town) { const p = P(x, z); g.fillStyle = 'rgba(214,206,190,.75)'; for (let i = 0; i < 26; i++) { const a = i * 2.4, d = Math.sqrt(i / 26) * R / q; g.fillRect(p[0] + Math.cos(a) * d - 1.4, p[1] + Math.sin(a) * d - 1.4, 2.8, 2.8); } } for (const a of this.fieldsAir) { g.strokeStyle = '#f2f5f5'; g.lineWidth = a.road ? 2 : 4; g.beginPath(); g.moveTo(...P(a.x - a.L / 2, a.z)); g.lineTo(...P(a.x + a.L / 2, a.z)); g.stroke(); }
   }
   // --- plan ---------------------------------------------------------------------
   // How far inland a point lies, in metres; negative at sea.
