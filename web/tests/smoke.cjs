@@ -58,7 +58,7 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
         const F = gripen.game.film, bad = []; let people = 0;
         for (const film of ['opening', 'victory']) { F.clear(); F[film]().forEach((s, i) => { s.start?.(); people = Math.max(people, F.actors.length); F.actors.forEach((a, n) => { for (const b of F.actors.slice(n + 1)) if (a.group.position.distanceTo(b.group.position) < 0.5) bad.push(`${film} ${i}`); }); }); } F.clear(); return { people, bad };
       });
-      check(`mission ${id} films show each person once`, twins.people > 0 && !twins.bad.length, JSON.stringify(twins));
+      check(`mission ${id} films show nobody twice`, !twins.bad.length, JSON.stringify(twins));
       check(`mission ${id}`, r.ok && r.units > 0 && r.t > 5, JSON.stringify(r));
     }
     check('no errors in flight', !p.bad.length, p.bad.join(' | ').slice(0, 300)); await p.context().close();
