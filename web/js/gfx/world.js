@@ -63,6 +63,8 @@ export class World {
     for (const [lx, lz, R, sd] of this.lakes) { const dx = x - lx, dz = z - lz, dd = Math.hypot(dx, dz); if (dd > R * 1.75) continue; const a = Math.atan2(dz, dx), q = dd / (R * (0.72 + 0.6 * n(Math.cos(a) * 1.4 + sd, Math.sin(a) * 1.4 + sd))); if (q < 1.35) h = lerp(-9, h, sstep(0.86, 1.32, q)); }
     if (this.river) { const w = this.river.w, d = this.riverDist(x, z, w + 260); if (d < w + 250) h = lerp(-8, h, sstep(w * 0.6, w + 240, d)); }
     for (const a of this.fieldsAir) { const q = Math.max(Math.abs(x - a.x) / (a.L / 1600), Math.abs(z - a.z - (a.road ? 0 : 200)) * (a.road ? 2.4 : 1.3)); if (q < 1700) h = lerp(6, h, sstep(1000, 1700, q)); }
+    // no hill in the way of a normal approach
+    for (const a of this.fieldsAir) { const e = Math.abs(x - a.x) - a.L / 2, q = Math.abs(z - a.z); if (e > 0 && e < 9000 && q < 1500) { const c = 6 + e * 0.025; if (h > c) h = lerp(c, h, sstep(450, 1500, q)); } }
     for (const [a, b] of this.sites) { const d = Math.hypot(x - a, z - b); if (d < 460) h = lerp(this.siteY.get(a), h, sstep(230, 460, d)); }
     const H = this.harbor; if (H) { const d = Math.max(Math.abs(x - H.x - H.ax * -420), Math.abs(z - H.z - H.az * -420)); if (d < 900 && l > 0) h = lerp(3.4, h, sstep(430, 900, d)); }
     return h;

@@ -188,6 +188,7 @@
  "load.set.road": "Road block",
  "load.set.swing": "Swing role",
  "load.set.school": "Flight school",
+ "end.why.ident": "The aircraft got away before it was identified.",
  "end.why.water": "Flew into the water.",
  "deb.air": "Of those, in the air",
  "hint.takeoff": "Hold {thr} for full throttle, pull at 250 km/h",

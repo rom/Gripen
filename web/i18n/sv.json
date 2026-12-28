@@ -188,6 +188,7 @@
  "load.set.road": "Vägspärr",
  "load.set.swing": "Allroundlast",
  "load.set.school": "Flygskola",
+ "end.why.ident": "Flygplanet försvann innan det var identifierat.",
  "end.why.water": "Flög i vattnet.",
  "deb.air": "Varav i luften",
  "hint.takeoff": "Håll in {thr} för full gas, dra vid 250 km/h",

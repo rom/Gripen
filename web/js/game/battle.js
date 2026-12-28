@@ -155,6 +155,8 @@ export class Battle {
   }
   // the nearest hostile aircraft that this gun or launcher can see
   prey(u) { if (u.spec.passive) return null; const K = u.K, r = (K.sam?.r || K.aaa?.r || K.ir?.r || (u.side === 'e' && K.mg) || 0) * (u.side === 'e' ? this.D.foeR : 1); if (!r) return null; let b = r * 1.1, o = null; for (const e of this.airs(u.side)) { const d = this.dist(u, e) * (e.me ? 1 : 1.25); if (d < b && this.los(u.x, u.y + u.h + 3, u.z, e.x, e.y, e.z)) { b = d; o = e; } } u.preyD = b; return o; }
+  // aircraft that the mission wants looked at, not shot at
+  toLook(u) { return !!u.spec?.passive && this.objs.some((g) => g.k === 'ident' && g.tag === u.tag); }
   airs(side) { const l = this.units.filter((e) => e.alive && !e.gone && e.K.cl === 'air' && e.side !== side && e.side !== 'n' && !(e.K.helo && e.alt < 5)); if (side === 'e' && this.me.alive && this.state === 'play' && !this.jet.ground) l.push(this.me); return l; }
   airDefence(u, dt, g) {
     const K = u.K, e = u.prey; if (!e || !e.alive) { u.lock = Math.max(0, (u.lock || 0) - dt); return null; } const d = this.dist(u, e), foe = u.side === 'e', S = K.sam || K.ir, yaw = Math.atan2(e.x - u.x, e.z - u.z), D = this.D; u.lockOn = null;
@@ -197,7 +199,7 @@ export class Battle {
       else if (g.k === 'stop') { g.have = this.reached[g.tag] || 0; if (g.have >= g.max) { g.failed = true; this.end(false, 'stop'); } continue; }
       else if (g.k === 'hold') { g.left = Math.max(0, g.t - this.t); if (g.left <= 0 && !g.done) win(g, 300); }
       else if (g.k === 'fuel') { g.have = Math.round(p.fuel * 100); g.need = Math.round(g.to * 100); if (!g.done && this.refuelled && p.fuel >= g.to) win(g, 400); }
-      else if (g.k === 'ident') { const l = this.units.filter((u) => u.tag === g.tag && u.alive && !u.gone); g.need = g.n || l.length; if (!g.done) { for (const u of l) if (!u.ident) { const d = this.dist(u, this.me); u.idT = d < 260 ? (u.idT || 0) + 1 / 60 : Math.max(0, (u.idT || 0) - 1 / 60); if (u.idT > 4) { u.ident = 1; this.emit('ident', u); if (g.turn) u.leaving = 1; } } g.have = l.filter((u) => u.ident).length; if (g.have >= g.need) win(g, 350); } }
+      else if (g.k === 'ident') { const l = this.units.filter((u) => u.tag === g.tag && u.alive && !u.gone); g.need = g.n || l.length; if (!g.done) { for (const u of l) if (!u.ident) { const d = this.dist(u, this.me); u.idT = d < 260 ? (u.idT || 0) + 1 / 60 : Math.max(0, (u.idT || 0) - 1 / 60); if (u.idT > 4) { u.ident = 1; this.emit('ident', u); if (g.turn) u.leaving = 1; } } g.have = Math.max(g.have || 0, l.filter((u) => u.ident).length); if (g.have >= g.need) win(g, 350); else if (this.units.some((u) => u.tag === g.tag) && !this.pending.some((q) => q.tag === g.tag) && g.have + l.filter((u) => !u.ident).length < g.need) { g.failed = true; this.end(false, 'ident'); } } }
       else if (g.k === 'reach') { const [x, z] = this.at(g.at); g.x = x; g.z = z; g.d = Math.hypot(p.pos.x - x, p.pos.z - z); if (!g.done && g.d < (g.r || 700)) win(g, 100); }
       else if (g.k === 'land') { const f = g.at === 'road90' ? this.world.road90 : this.world.air; if (f) { g.x = f.x; g.z = f.z; } if (!g.done && p.ground && p.speed < 12 && this.airborne) win(g, 400); }
       else if (g.k === 'scan') { const l = this.units.filter((u) => u.tag === g.tag); g.need = Math.ceil(l.length * (g.part || 1)); g.have = l.filter((u) => u.first || !u.alive).length; if (!g.done && g.have >= g.need) win(g, 300); }
