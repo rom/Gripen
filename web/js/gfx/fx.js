@@ -1,7 +1,7 @@
 // Fire, smoke, dust, tracers and craters. One instanced draw call holds all
 // particles; the shader erodes a noise texture as a puff ages and maps heat to
 // black-body colours, so one system covers flashes, fireballs and long plumes.
-import { THREE, V, noise2, clamp, canvasTex } from './common.js';
+import { DEPTH, THREE, V, noise2, clamp, canvasTex } from './common.js';
 
 const NOISE = () => { const N = 256, d = new Uint8Array(N * N * 4), n1 = noise2(11), n2 = noise2(23); const t = (n, x, y, s) => { const u = x / N * s, v = y / N * s, a = x / N, b = y / N, f = (p, q) => n.fbm(p, q, 5); return (f(u, v) * (1 - a) + f(u - s, v) * a) * (1 - b) + (f(u, v - s) * (1 - a) + f(u - s, v - s) * a) * b; }; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, a = clamp((t(n1, x, y, 5) - 0.24) * 1.9), b = clamp((t(n2, x, y, 9) - 0.24) * 1.9); d[i] = a * 255; d[i + 1] = b * 255; d[i + 2] = (1 - Math.abs(a * 2 - 1)) * 255; d[i + 3] = 255; } const tx = new THREE.DataTexture(d, N, N); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.magFilter = THREE.LinearFilter; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.needsUpdate = true; return tx; };
 let noiseTex;
@@ -31,7 +31,7 @@ void main(){ float r=length(vU); if(r>1.) discard; vec2 u=vU*.27+vP.z*vec2(7.3,3
     // tracers: stretched glowing capsules
     this.tMax = 500; const tg = new THREE.CylinderGeometry(0.5, 0.18, 1, 5, 1, true); tg.rotateX(Math.PI / 2); this.tr = new THREE.InstancedMesh(tg, new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }), this.tMax); this.tr.frustumCulled = false; this.tr.count = 0; this.tr.renderOrder = 9; this.tr.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.tMax * 3), 3); scene.add(this.tr);
     // craters
-    this.cMax = o.decals || 220; const cg = new THREE.PlaneGeometry(2, 2); cg.rotateX(-Math.PI / 2); this.cr = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ map: crater(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), this.cMax); this.cr.frustumCulled = false; this.cr.count = 0; this.cr.receiveShadow = true; this.cr.renderOrder = 2; scene.add(this.cr); this.cn = 0;
+    this.cMax = o.decals || 220; const cg = new THREE.PlaneGeometry(2, 2); cg.rotateX(-Math.PI / 2); this.cr = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ map: crater(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 * DEPTH.bias }), this.cMax); this.cr.frustumCulled = false; this.cr.count = 0; this.cr.receiveShadow = true; this.cr.renderOrder = 2; scene.add(this.cr); this.cn = 0;
     // a few real lights for flashes
     this.lights = Array.from({ length: o.lights ?? 3 }, () => { const l = new THREE.PointLight(0xffa050, 0, 400, 1.6); scene.add(l); return l; });
     this.dirt = o.dirt || [0.3, 0.25, 0.19]; this.shake = 0; this._o = new THREE.Object3D(); this._c = new THREE.Color();

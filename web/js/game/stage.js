@@ -1,6 +1,6 @@
 // The picture: renderer, quality presets, adaptive resolution and the final
 // colour pass (tone mapping, night vision, damage, g-forces, film look).
-import { THREE, damp } from '../gfx/common.js';
+import { DEPTH, THREE, damp } from '../gfx/common.js';
 import { EffectComposer } from '../vendor/three/postprocessing/EffectComposer.js';
 import { RenderPass } from '../vendor/three/postprocessing/RenderPass.js';
 import { ShaderPass } from '../vendor/three/postprocessing/ShaderPass.js';
@@ -28,13 +28,16 @@ void main(){ vec2 q=(v-.5)*vec2(uAsp,1.); float r=length(q); vec3 c=texture2D(tD
 export class Stage {
   constructor(canvas) {
     this.canvas = canvas; const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw new Error('webgl'); const d = probe.getExtension('WEBGL_debug_renderer_info'), name = d ? probe.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''; this.gpu = name; probe.getExtension('WEBGL_lose_context')?.loseContext();
-    this.scale = 1; this.ms = 16; this.setQuality(); this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.Q.post, powerPreference: 'high-performance' }); const r = this.renderer; r.autoClear = false; r.info.autoReset = false; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.u = THREE.UniformsUtils.clone(GRADE.uniforms); this.fade = 0; this.fadeTo = 0; this.setup();
+    this.scale = 1; this.ms = 16; this.setQuality(); this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.Q.post, reversedDepthBuffer: true, powerPreference: 'high-performance' }); const r = this.renderer; r.autoClear = false; r.info.autoReset = false; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.u = THREE.UniformsUtils.clone(GRADE.uniforms); this.fade = 0; this.fadeTo = 0; this.setup();
   }
   guess() { const n = this.gpu.toLowerCase(), mob = matchMedia('(pointer: coarse)').matches; if (/swiftshader|llvmpipe|software|basic render/.test(n)) return 'low'; if (mob) return /apple|adreno.*(7[3-9]\d|8\d\d)|mali-g(7[2-9]|[89]|1\d\d)|immortalis/.test(n) ? 'medium' : 'low'; if (/intel|uhd|iris|mali|adreno|radeon.*graphics/.test(n) && !/arc/.test(n)) return 'medium'; return 'high'; }
   setQuality() { this.level = settings.quality === 'auto' ? this.guess() : settings.quality; this.Q = QUALITY[this.level] || QUALITY.medium; }
+  // Shores are flat and seen from miles away: an ordinary depth buffer is metres wrong there and the
+  // edge of the water jumps with every frame. Reversed depth in floating point is right to centimetres.
+  get deep() { return !!this.composer && this.renderer.capabilities.reversedDepthBuffer; }
   setup() { // after a change of quality or window size
-    const r = this.renderer, w = innerWidth, h = innerHeight; this.pr = Math.min(this.Q.pr, (devicePixelRatio || 1) * (this.level === 'low' ? 0.85 : 1), Math.sqrt(8.3e6 / (w * h))) * this.scale; r.setPixelRatio(this.pr); r.setSize(w, h, false); this.composer?.dispose(); this.composer?.renderTarget1.dispose(); this.composer?.renderTarget2.dispose(); this.composer = null; r.toneMapping = THREE.NoToneMapping;
-    if (!this.Q.post) { r.toneMapping = THREE.ACESFilmicToneMapping; return; } const rt = new THREE.WebGLRenderTarget(w * this.pr, h * this.pr, { type: THREE.HalfFloatType, samples: this.Q.aa }), c = this.composer = new EffectComposer(r, rt); c.setPixelRatio(this.pr); c.setSize(w, h); this.p1 = new RenderPass(null, null); this.p1.clear = true; this.p2 = new RenderPass(null, null); this.p2.clear = false; this.p2.clearDepth = true; this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.6, 1.05); const g = this.grade = new ShaderPass(new THREE.ShaderMaterial({ ...GRADE, uniforms: this.u })); g.uniforms = this.u; for (const p of [this.p1, this.p2, this.bloom, g]) c.addPass(p);
+    const r = this.renderer, w = innerWidth, h = innerHeight; this.pr = Math.min(this.Q.pr, (devicePixelRatio || 1) * (this.level === 'low' ? 0.85 : 1), Math.sqrt(8.3e6 / (w * h))) * this.scale; r.setPixelRatio(this.pr); r.setSize(w, h, false); this.composer?.dispose(); for (const t of [this.composer?.renderTarget1, this.composer?.renderTarget2]) { t?.depthTexture?.dispose(); t?.dispose(); } this.composer = null; r.toneMapping = THREE.NoToneMapping;
+    if (!this.Q.post) { DEPTH.bias = 1; r.toneMapping = THREE.ACESFilmicToneMapping; return; } const rt = new THREE.WebGLRenderTarget(w * this.pr, h * this.pr, { type: THREE.HalfFloatType, samples: this.Q.aa, depthTexture: r.capabilities.reversedDepthBuffer ? new THREE.DepthTexture(w * this.pr, h * this.pr, THREE.FloatType) : null, resolveDepthBuffer: false }), c = this.composer = new EffectComposer(r, rt); c.setPixelRatio(this.pr); c.setSize(w, h); this.p1 = new RenderPass(null, null); this.p1.clear = true; this.p2 = new RenderPass(null, null); this.p2.clear = false; this.p2.clearDepth = true; this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.6, 1.05); const g = this.grade = new ShaderPass(new THREE.ShaderMaterial({ ...GRADE, uniforms: this.u })); g.uniforms = this.u; for (const p of [this.p1, this.p2, this.bloom, g]) c.addPass(p); DEPTH.bias = this.deep ? 400 : 1;
   }
   resize() { this.setup(); }
   // lower the resolution when frames take too long, raise it again when they do not

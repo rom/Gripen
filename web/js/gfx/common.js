@@ -3,6 +3,8 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { mergeGeometries } from '../vendor/three/utils/BufferGeometryUtils.js';
 
+// Units of polygonOffset are steps of the depth buffer; those of the floating point one are far smaller.
+export const DEPTH = { bias: 1 };
 export { THREE, mergeGeometries };
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -170,6 +172,12 @@ normal = normalize(normal + normalMatrix * (vec3(0., nx.y, nx.x) * tw.x + vec3(n
   return m;
 }
 
+// smooth sections with a spline, so that a handful of numbers gives a clean skin
+export function smooth(sec, per = 5) {
+  if (sec.length < 3) return sec; const f = sec.map((s) => [s[0], s[1], s[2], s[3], s[4], s[5] || 2]), out = [];
+  for (let i = 0; i < f.length - 1; i++) { const a = f[Math.max(0, i - 1)], b = f[i], c = f[i + 1], d = f[Math.min(f.length - 1, i + 2)]; const h = c[0] - b[0]; for (let j = 0; j < per; j++) { const t = j / per, q = [b[0] + h * t]; for (let k = 1; k < 6; k++) { const m = (lo, mi, hi) => { const s1 = (mi[k] - lo[k]) / ((mi[0] - lo[0]) || 1e9), s2 = (hi[k] - mi[k]) / ((hi[0] - mi[0]) || 1e9); return s1 * s2 <= 0 ? 0 : 2 * s1 * s2 / (s1 + s2); }; const m0 = i ? m(a, b, c) : (c[k] - b[k]) / h, m1 = i < f.length - 2 ? m(b, c, d) : (c[k] - b[k]) / h, t2 = t * t, t3 = t2 * t; q.push((2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * h * m0 + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * h * m1); } out.push(q); } }
+  out.push(f[f.length - 1]); return out;
+}
 // --- geometry building ------------------------------------------------------
 // A small modelling kit: every call adds transformed primitives, optionally
 // tinted by vertex colour, and build() merges them into one geometry.

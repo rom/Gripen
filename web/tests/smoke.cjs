@@ -53,6 +53,26 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
         for (const u of B.units) { if (!u.alive || !['ground'].includes(u.K.cl) || u.K.fix) continue; ray.set(new THREE.Vector3(u.x, u.y + 50, u.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(top, false)[0]; if (h) { n++; d = Math.max(d, h.point.y - u.y); } } return { n, d };
       });
       check(`mission ${id} units stand on the road`, deep.d < 0.06, JSON.stringify(deep));
+      // shores need the floating point depth buffer, or the edge of the water jumps
+      const depthOk = await p.evaluate(async () => {
+        const st = gripen.stage, { QUALITY } = await import('/js/game/stage.js'), Q = st.Q, g = gripen.game; st.Q = { ...QUALITY.medium, aa: 4 }; st.setup(); st.render(g.scene, g.cam, null, null, 0);
+        const gl = st.renderer.getContext(), ok = st.deep && st.composer.renderTarget1.depthTexture.type === 1015 && st.composer.renderTarget2.depthTexture.type === 1015, err = gl.getError(); st.Q = Q; st.setup(); return ok && !err;
+      });
+      check(`mission ${id} has the fine depth buffer`, depthOk);
+      // the own aircraft stays still in front of the outside cameras whatever the frame rate is
+      const jump = await p.evaluate(() => {
+        const g = gripen.game, B = g.battle; let worst = 0; if (B.state !== 'play') return 0;
+        for (const hz of [50, 60, 75, 144]) for (const view of ['chase', 'orbit']) {
+          let last = null, move = null, pos = null, speed = null;
+          for (let i = 0; i < 50; i++) {
+            const dt = (1 + (i * 7 % 5 - 2) * 0.06) / hz; g.dc = 99; g.view = view; g.update(dt); if (B.state !== 'play') return worst; if (i < 12) { last = move = null; }
+            const w = g.plane.group.position.clone(), v = w.clone().applyMatrix4(g.cam.matrixWorldInverse), m = last && v.clone().sub(last); if (m && move) worst = Math.max(worst, m.distanceTo(move));
+            const s = pos && w.distanceTo(pos) / dt; if (i > 12 && speed) worst = Math.max(worst, Math.abs(s - speed) / hz); last = v; move = m; pos = w; speed = s;
+          }
+        }
+        return worst;
+      });
+      check(`mission ${id} aircraft does not jump in outside views`, jump < 0.5, jump.toFixed(2) + ' m');
       // nobody in the films stands inside somebody else
       const twins = await p.evaluate(() => {
         const F = gripen.game.film, bad = []; let people = 0;

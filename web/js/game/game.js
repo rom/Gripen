@@ -31,9 +31,13 @@ const FACES = { aew: (g) => (g.ua ? 'controller_ua' : g.o.country === 'se' ? 'co
 const WFACE = { f18: 'pilot_fi', f35fi: 'pilot_fi', f35no: 'pilot_no', f35dk: 'pilot_dk', f16pl: 'pilot_pl' }, CALL = { f18: 'KARHU', f35fi: 'KARHU', f35no: 'FREYA', f35dk: 'HOLGER', f16pl: 'ORZEL', gripenC: 'FENJA', gripenE: 'FENJA' };
 const SHOT = { ir: ['fox2', 'ir'], arh: ['fox3', 'msl'], sarh: ['fox1', 'msl'], tv: ['rifle', 'msl'], mmw: ['rifle', 'msl'], arm: ['magnum', 'msl'], ship: ['bruiser', 'heavy'], cruise: ['long', 'heavy'], laser: ['pickle', 'rel'], gps: ['pickle', 'rel'], dumb: ['pickle', 'rel'], cluster: ['pickle', 'rel'], mine: ['mines', 'rel'], seamine: ['mines', 'rel'], rkt: ['rockets', 'rkt'], grkt: ['rockets', 'rkt'], decoy: ['pickle', 'heavy'] };
 
+// Moves the simulation exactly as far as the picture: equal steps of at most 1/55 s. With
+// steps of a fixed length the aircraft would get 0, 1 or 2 of them in a frame while the
+// camera moves smoothly, and jump metres back and forth in front of it.
+const steps = (dt, f) => { if (dt < 1e-5) return; const n = Math.max(1, Math.ceil(dt * 55)); for (let i = 0; i < n; i++) f(dt / n); };
 export class Game {
   constructor(app, m, o) { // o: country, variant, diff, load, demo
-    this.app = app; this.m = m; this.o = { variant: settings.variant, ...o }; this.stage = app.stage; this.input = app.input; this.ui = app.hudUI; this.t = 0; this.queue = []; this.said = {}; this.quiet = 0; this.view = 'cockpit'; this.look = { x: 0, y: 0 }; this.zoom = 0; this.shake = 0; this.acc = 0; this.weapon = 'gun'; this.target = null; this.aimDir = V(0, 0, 1); this.probe = 0; this.D = DIFFS[this.o.diff]; this.ua = ['donbas', 'crimea'].includes(m.c);
+    this.app = app; this.m = m; this.o = { variant: settings.variant, ...o }; this.stage = app.stage; this.input = app.input; this.ui = app.hudUI; this.t = 0; this.queue = []; this.said = {}; this.quiet = 0; this.view = 'cockpit'; this.look = { x: 0, y: 0 }; this.zoom = 0; this.shake = 0; this.weapon = 'gun'; this.target = null; this.aimDir = V(0, 0, 1); this.probe = 0; this.D = DIFFS[this.o.diff]; this.ua = ['donbas', 'crimea'].includes(m.c);
     const w = m.wings.find(Boolean); this.wingFace = WFACE[w?.u] || (this.ua ? 'pilot_ukraine' : 'pilot_' + this.o.country); this.load0 = this.o.load || loadOf(m, this.o.variant);
   }
   async load(step) {
@@ -58,9 +62,9 @@ export class Game {
   later(s, f) { this.queue.push({ t: s, f }); }
   update(dt) {
     if (this.paused) return; this.t += dt; const B = this.battle, p = this.jet; for (let i = this.queue.length - 1; i >= 0; i--) if ((this.queue[i].t -= dt) <= 0) this.queue.splice(i, 1)[0].f();
-    if (this.film.on) { this.film.update(dt); if (this.film.sim) { this.acc += dt; while (this.acc > 1 / 60) { this.acc -= 1 / 60; B.step(1 / 60); } } this.tail(dt); return; }
-    this.controls(dt); const slow = B.state === 'down' ? 0.45 : 1; this.acc += Math.min(dt, 0.1) * slow; const h = 1 / 60; while (this.acc > h) {
-      this.acc -= h; if (B.state !== 'down') { if (this.o.demo || this.autoOn) this.autopilot(h); B.flyMe(h); } if (B.state !== 'down') this.refuel(h); if (this.firing && B.state !== 'down') this.fired = B.gun(h); B.step(h); }
+    if (this.film.on) { this.film.update(dt); if (this.film.sim) steps(dt, (h) => B.step(h)); this.tail(dt); return; }
+    this.controls(dt); const slow = B.state === 'down' ? 0.45 : 1; steps(Math.min(dt, 0.1) * slow, (h) => {
+      if (B.state !== 'down') { if (this.o.demo || this.autoOn) this.autopilot(h); B.flyMe(h); } if (B.state !== 'down') this.refuel(h); if (this.firing && B.state !== 'down') this.fired = B.gun(h); B.step(h); });
     if (B.state === 'down') this.falling(dt * slow); this.place(dt); this.hose(); this.tail(dt); this.radio(dt); this.outcome(dt);
   }
   tail(dt) { const p = this.film.on ? this.film.cam.position : this.cam.position, c = this.film.on ? this.film.cam : this.cam; this.battle.drawFoot(c); this.fx.update(dt, c, this.battle.bullets); this.trails.update(dt, c); this.world.focus(p, c.getWorldDirection(a), this.film.on ? this.film.dist : (this.view === 'chase' || this.view === 'orbit') && this.jet.pos.y - this.world.height(this.jet.pos.x, this.jet.pos.z) < 40 ? 30 : 0); this.sound(dt); }
@@ -128,7 +132,8 @@ export class Game {
     else if (down) this.downCam(dt);
     else if (this.view === 'chase') { c.fov *= 0.74; const d = p.dir(V()), k = b.copy(p.pos).addScaledVector(d, -25).add(V(0, 4.8, 0)); this.cp = this.cp && this.cp.distanceTo(k) < 160 ? this.cp.addScaledVector(p.vel, dt).lerp(k, 1 - Math.exp(-dt * 6)) : k.clone(); this.cp.y = Math.max(this.cp.y, this.world.height(this.cp.x, this.cp.z) + 2.4); c.position.copy(this.cp); const u = V(0, 1, 0).lerp(V(0, 1, 0).applyQuaternion(p.q), 0.35).normalize(); c.up.copy(u); c.lookAt(a.copy(p.pos).addScaledVector(d, 70)); if (this.look.x || this.look.y) { c.rotateY(-this.look.x); c.rotateX(this.look.y); } }
     else { const h = p.hdg + this.t * 0.16 + this.look.x * 2; c.position.set(p.pos.x + Math.sin(h) * 21, p.pos.y + 4.5 + Math.sin(this.t * 0.21) * 3 + this.look.y * 16, p.pos.z - Math.cos(h) * 21); c.position.y = Math.max(c.position.y, this.world.height(c.position.x, c.position.z) + 2); c.up.set(0, 1, 0); c.lookAt(p.pos); }
-    c.near = out ? 1.5 : 3; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    // without the fine depth buffer distant shores get steadier the further away the picture starts
+    c.near = out ? 1.5 : this.stage.deep || this.firing || this.firedDemo || p.pos.y - this.world.height(p.pos.x, p.pos.z) < 150 || B.units.some((u) => !u.gone && this.dist(u) < 120) || B.missiles.some((q) => q.pos.distanceTo(p.pos) < 120) ? 3 : 12; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
   // the hoses hang from the tanker; a joined basket follows the probe
   hose() { const B = this.battle, t = this.tanker ||= B.units.find((u) => u.type === 'tankerJet'); if (!t) return; this.hoses ||= new Hoses(this.scene); const r = B.gas; this.hoses.update(this.dist(t) < 4000 && !t.gone ? t : null, (i) => (r?.on && r.side === i && this.tip ? this.tip : B.drogue(t, i, b))); }
