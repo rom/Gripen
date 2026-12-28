@@ -77,7 +77,7 @@ export const PRESETS = {
   drone: { tip: 'iris', outer: 'apkws', inner: 'apkws', belly: 'gunpod', pod: 'litening' }, tank: { tip: 'iris', outer: 'brimstone', inner: 'brimstone', belly: 'cbu87', pod: 'litening' }, cas: { tip: 'iris', outer: 'mav', inner: 'gbu12', belly: 'gbu49', pod: 'litening' },
   rockets: { tip: 'iris', outer: 'arak', inner: 'arak', belly: 'mk82', pod: 'litening' }, strike: { tip: 'iris', outer: 'gbu49', inner: 'gbu10', belly: 'gbu12', pod: 'litening' }, sead: { tip: 'iris', outer: 'harm', inner: 'harm', belly: 'gbu38', pod: 'jammer' },
   ship: { tip: 'iris', outer: 'rbs15', inner: 'rbs15', belly: 'meteor', pod: '' }, deep: { tip: 'iris', outer: 'meteor', inner: 'taurus', belly: 'tank11', pod: 'jammer' }, area: { tip: 'iris', outer: 'brimstone', inner: 'bk90', belly: 'cbu87', pod: 'litening' },
-  mines: { tip: 'iris', outer: 'amraam', inner: 'seamine', belly: 'seamine', pod: 'jammer' }, road: { tip: 'iris', outer: 'brimstone', inner: 'minepod', belly: 'cbu87', pod: 'litening' }, swing: { tip: 'iris', outer: 'meteor', inner: 'gbu49', belly: 'gbu12', pod: 'litening' },
+  mines: { tip: 'iris', outer: 'rbs15', inner: 'seamine', belly: 'seamine', pod: 'jammer' }, road: { tip: 'iris', outer: 'brimstone', inner: 'minepod', belly: 'cbu87', pod: 'litening' }, swing: { tip: 'iris', outer: 'meteor', inner: 'gbu49', belly: 'gbu12', pod: 'litening' },
   school: { tip: 'iris', outer: 'amraam', inner: 'gbu12', belly: 'mk82', pod: 'litening' },
 };
 // a load that fits the aircraft: E-only stores are replaced on a C/D

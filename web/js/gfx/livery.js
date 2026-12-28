@@ -98,18 +98,18 @@ export function paintAtlas(F, scheme, o = {}) { // F: airframe, o: {roundel, num
 // The projecting material. Attribute aP/aN: position and normal in the airframe.
 export function jetMaterial(F, atlas, o = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: o.rough ?? 0.5, metalness: o.metal ?? 0.18, envMapIntensity: o.env ?? 0.95 });
-  const u = { tA: { value: atlas }, tN: { value: TEX.metal?.nor || null }, uL: { value: new THREE.Vector2(F.L[0], F.L[1] - F.L[0]) }, uW: { value: F.S }, uH: { value: new THREE.Vector2(F.H[0], F.H[1] - F.H[0]) }, uBurn: { value: 0 } };
+  const u = { tA: { value: atlas }, tN: { value: TEX.metal?.nor || null }, uL: { value: new THREE.Vector2(F.L[0], F.L[1] - F.L[0]) }, uW: { value: F.S }, uH: { value: new THREE.Vector2(F.H[0], F.H[1] - F.H[0]) }, uBurn: { value: 0 }, uCut: { value: new THREE.Vector4(...(F.cut || [0, 1, 1, 99])) } };
   m.userData.u = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP, aN; varying vec3 vP, vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = aP; vQ = aN;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vP, vQ; uniform sampler2D tA, tN; uniform vec2 uL, uH; uniform float uW, uBurn; uniform mat3 normalMatrix;
+varying vec3 vP, vQ; uniform sampler2D tA, tN; uniform vec2 uL, uH; uniform float uW, uBurn; uniform vec4 uCut; uniform mat3 normalMatrix;
 float gLum;
 vec3 livery() { vec3 n = normalize(vQ); float t = clamp((vP.z - uL.x) / uL.y, .002, .998), w = clamp(vP.x / uW + .5, .002, .998), h = clamp((vP.y - uH.x) / uH.y, .002, .998);
   vec2 a; if (abs(n.y) > .62) a = n.y > 0. ? vec2(t * .5, .5 + w * .5) : vec2(.5 + t * .5, .5 + (1. - w) * .5); else a = n.x > 0. ? vec2((1. - t) * .5, h * .5) : vec2(.5 + t * .5, h * .5);
   vec2 g = vec2(t, abs(n.y) > .62 ? w : h) * .5, gx = dFdx(g), gy = dFdy(g); float q = max(dot(gx, gx), dot(gy, gy)); if (q > .001) { gx = gy = vec2(0.); } return textureGrad(tA, a, gx, gy).rgb; }`)
-      .replace('#include <map_fragment>', 'vec3 lv = livery(); gLum = dot(lv, vec3(.33)); diffuseColor.rgb *= lv;')
+      .replace('#include <map_fragment>', '{ vec2 c = vec2(vP.x / uCut.z, (vP.z - uCut.x) / uCut.y); c *= c; if (vP.y > uCut.w && dot(c * c, vec2(1.)) < 1.) discard; } vec3 lv = livery(); gLum = dot(lv, vec3(.33)); diffuseColor.rgb *= lv;')
       .replace('#include <roughnessmap_fragment>', 'float gn = texture2D(tN, vP.zx * .6 + vP.y * .31).x - .5; float roughnessFactor = clamp(roughness + gn * .5 - (gLum - .3) * .15, .18, 1.);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 q = texture2D(tN, vP.zx * .9 + vP.y * .3).xyz * 2. - 1.; normal = normalize(normal + normalMatrix * vec3(q.x, q.y * .4, q.y) * .05); }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1., .22, .04) * uBurn * smoothstep(uL.x + .9, uL.x + .1, vP.z) * step(-1.5, vP.y) * .05;');
