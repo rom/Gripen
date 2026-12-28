@@ -132,7 +132,8 @@ export class Game {
     else if (down) this.downCam(dt);
     else if (this.view === 'chase') { c.fov *= 0.74; const d = p.dir(V()), k = b.copy(p.pos).addScaledVector(d, -25).add(V(0, 4.8, 0)); this.cp = this.cp && this.cp.distanceTo(k) < 160 ? this.cp.addScaledVector(p.vel, dt).lerp(k, 1 - Math.exp(-dt * 6)) : k.clone(); this.cp.y = Math.max(this.cp.y, this.world.height(this.cp.x, this.cp.z) + 2.4); c.position.copy(this.cp); const u = V(0, 1, 0).lerp(V(0, 1, 0).applyQuaternion(p.q), 0.35).normalize(); c.up.copy(u); c.lookAt(a.copy(p.pos).addScaledVector(d, 70)); if (this.look.x || this.look.y) { c.rotateY(-this.look.x); c.rotateX(this.look.y); } }
     else { const h = p.hdg + this.t * 0.16 + this.look.x * 2; c.position.set(p.pos.x + Math.sin(h) * 21, p.pos.y + 4.5 + Math.sin(this.t * 0.21) * 3 + this.look.y * 16, p.pos.z - Math.cos(h) * 21); c.position.y = Math.max(c.position.y, this.world.height(c.position.x, c.position.z) + 2); c.up.set(0, 1, 0); c.lookAt(p.pos); }
-    c.near = out ? 1.5 : 3; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    // without the fine depth buffer distant shores get steadier the further away the picture starts
+    c.near = out ? 1.5 : this.stage.deep || this.firing || this.firedDemo || p.pos.y - this.world.height(p.pos.x, p.pos.z) < 150 || B.units.some((u) => !u.gone && this.dist(u) < 120) || B.missiles.some((q) => q.pos.distanceTo(p.pos) < 120) ? 3 : 12; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
   // the hoses hang from the tanker; a joined basket follows the probe
   hose() { const B = this.battle, t = this.tanker ||= B.units.find((u) => u.type === 'tankerJet'); if (!t) return; this.hoses ||= new Hoses(this.scene); const r = B.gas; this.hoses.update(this.dist(t) < 4000 && !t.gone ? t : null, (i) => (r?.on && r.side === i && this.tip ? this.tip : B.drogue(t, i, b))); }

@@ -3,6 +3,8 @@
 import * as THREE from '../vendor/three/three.module.js';
 import { mergeGeometries } from '../vendor/three/utils/BufferGeometryUtils.js';
 
+// Units of polygonOffset are steps of the depth buffer; those of the floating point one are far smaller.
+export const DEPTH = { bias: 1 };
 export { THREE, mergeGeometries };
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
