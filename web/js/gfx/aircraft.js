@@ -1,5 +1,5 @@
 // Builds the aircraft from their airframes, and everything that hangs under them.
-import { THREE, V, Kit, clamp, damp, lerp, canvasTex, TEX, triMat } from './common.js';
+import { THREE, V, Kit, clamp, damp, lerp, canvasTex, TEX, triMat, smooth } from './common.js';
 import { AIRFRAMES } from './airframes.js';
 import { paintAtlas, jetMaterial, ROUNDEL } from './livery.js';
 import { ARMS, SLOTS } from '../game/arms.js';
@@ -7,12 +7,6 @@ import { ARMS, SLOTS } from '../game/arms.js';
 const PI = Math.PI, cache = new Map(), once = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
 let atlasSize = 1024; export const setAtlas = (n) => { atlasSize = n; };
 
-// smooth sections with a spline, so that a handful of numbers gives a clean skin
-function smooth(sec, per = 5) {
-  if (sec.length < 3) return sec; const f = sec.map((s) => [s[0], s[1], s[2], s[3], s[4], s[5] || 2]), out = [];
-  for (let i = 0; i < f.length - 1; i++) { const a = f[Math.max(0, i - 1)], b = f[i], c = f[i + 1], d = f[Math.min(f.length - 1, i + 2)]; const h = c[0] - b[0]; for (let j = 0; j < per; j++) { const t = j / per, q = [b[0] + h * t]; for (let k = 1; k < 6; k++) { const m = (lo, mi, hi) => { const s1 = (mi[k] - lo[k]) / ((mi[0] - lo[0]) || 1e9), s2 = (hi[k] - mi[k]) / ((hi[0] - mi[0]) || 1e9); return s1 * s2 <= 0 ? 0 : 2 * s1 * s2 / (s1 + s2); }; const m0 = i ? m(a, b, c) : (c[k] - b[k]) / h, m1 = i < f.length - 2 ? m(b, c, d) : (c[k] - b[k]) / h, t2 = t * t, t3 = t2 * t; q.push((2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * h * m0 + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * h * m1); } out.push(q); } }
-  out.push(f[f.length - 1]); return out;
-}
 const flipX = (sec) => sec.map((s) => { const q = [...s]; q[1] = -q[1]; return q; });
 // a lifting surface through sections [x, y, z leading edge, chord, thickness]
 export function surface(k, sec, N = 14) {

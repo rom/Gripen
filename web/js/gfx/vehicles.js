@@ -2,7 +2,7 @@
 // metres. Every model is a set of merged geometries: hull (static), turret and
 // gun (they turn), rotor (spins). Paint comes from the triplanar camouflage,
 // vertex colours darken rubber, steel and glass.
-import { THREE, Kit, triMat, camo, TEX, V, decal, rng } from './common.js';
+import { THREE, Kit, triMat, camo, TEX, V, decal, rng, smooth, clamp, lerp } from './common.js';
 import { roundelTex } from './flags.js';
 
 const PI = Math.PI, RUB = [0.10, 0.10, 0.10], STEEL = [0.30, 0.29, 0.28], DARK = [0.18, 0.18, 0.17], P = [1, 1, 1], GLASS = [0.06, 0.08, 0.10], WOOD = [0.55, 0.42, 0.30], CANVAS = [0.72, 0.70, 0.62];
@@ -39,6 +39,19 @@ const mg = (k, x, y, z) => k.col(...STEEL).rbox(0.11, 0.15, 0.5, [x, y, z]).tube
 const barrel = (k, y, z, len, r, evac = 0.55) => { k.col(0.92, 0.92, 0.9).tube(r * 1.25, r, len, [0, y, z + len / 2], 18).tube(r * 1.65, r * 1.65, len * 0.13, [0, y, z + len * evac], 18).col(...STEEL).tube(r * 1.15, r * 1.15, 0.12, [0, y, z + len + 0.02], 16); if (D > 0.6) for (let i = 1; i < 6; i++) k.col(0.6, 0.6, 0.58).tube(r * 1.42, r * 1.42, 0.05, [0, y, z + len * i / 6.4], 16); };
 
 // --- models -------------------------------------------------------------------
+// Windows that follow a lofted hull. Every pane is four corners, seen from the front as
+// [x, y] or from the side as [z, y]; it is laid on the skin with rounded corners and a seal.
+function glaze(k, trim, sec, panes) {
+  const at = (z) => { for (let i = 1; i < sec.length; i++) if (z >= sec[i][0]) { const a = sec[i - 1], b = sec[i], t = clamp((z - b[0]) / (a[0] - b[0])); return a.map((q, j) => lerp(b[j] ?? 2, q ?? 2, t)); } return sec[sec.length - 1]; };
+  const out = (x, y, z) => { const q = at(z), p = q[5] || 2; return Math.abs((x - q[1]) / q[3]) ** p + Math.abs((y - q[2]) / q[4]) ** p - 1; };
+  const lay = (side, s, u, y) => { let x, z; if (side) { z = u; const q = at(z), p = q[5] || 2; x = s * (q[1] + q[3] * Math.max(0, 1 - Math.min(1, Math.abs((y - q[2]) / q[4])) ** p) ** (1 / p)); } else { x = s * u; let lo = sec[0][0], hi = lo; while (hi > lo - 4 && out(x, y, hi) > 0) hi -= 0.05; lo = hi + 0.05; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (out(x, y, m) > 0) lo = m; else hi = m; } z = hi; } const e = 0.01, f = out(x, y, z); return [V(x, y, z), V(out(x + e, y, z) - f, out(x, y + e, z) - f, out(x, y, z + e) - f).normalize()]; };
+  for (const { side, c } of panes) for (const s of [1, -1]) {
+    const R = 7, N = 40, pos = [], nor = [], idx = [], rim = []; for (let r = 0; r <= R; r++) for (let i = 0; i < N; i++) { const a = i / N * 2 * PI, f = (w) => (1 + Math.sign(w) * Math.abs(w) ** 0.3 * r / R) / 2, u = f(Math.cos(a)), v = f(Math.sin(a)), m = [0, 1].map((q) => lerp(lerp(c[0][q], c[1][q], u), lerp(c[3][q], c[2][q], u), v)), [p, n] = lay(side, s, ...m); p.addScaledVector(n, 0.022); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); if (r === R) rim.push([p.x, p.y, p.z]); }
+    for (let r = 0; r < R; r++) for (let i = 0; i < N; i++) { const a = r * N + i, b = r * N + (i + 1) % N; idx.push(a, a + N, b, b, a + N, b + N); }
+    const P3 = (i) => V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), i0 = (R - 1) * N + 5, w = V().crossVectors(P3(i0 + N).sub(P3(i0)), P3(i0 + 1).sub(P3(i0))); if (w.dot(V(nor[i0 * 3], nor[i0 * 3 + 1], nor[i0 * 3 + 2])) < 0) idx.reverse();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); k.add(g); rim.push(rim[0]); trim.col(0.16, 0.17, 0.15).pipe(rim, 0.022, 80, 6).col(...P);
+  }
+}
 const MODELS = {
   t72() {
     const h = new Kit(), t = new Kit(), g = new Kit(), r = rng(3);
@@ -123,18 +136,22 @@ const MODELS = {
   // transport helicopter
   mi8() {
     const h = new Kit(), r = new Kit();
-    h.loft([[5.6, 0, 1.75, 0.15, 0.15], [5.35, 0, 1.8, 0.8, 0.75], [4.6, 0, 1.95, 1.15, 1.08, 2.4], [3.2, 0, 2.05, 1.25, 1.2, 2.6], [-2.6, 0, 2.05, 1.25, 1.2, 2.6], [-4.2, 0, 2.4, 0.85, 0.8, 2.3], [-5.2, 0, 2.7, 0.48, 0.46], [-9.4, 0, 3.05, 0.24, 0.26], [-10.3, 0, 3.5, 0.12, 0.3]], 30).loft([[3.3, 0, 3.35, 0.3, 0.2], [2.9, 0, 3.45, 0.75, 0.45, 2.6], [0.2, 0, 3.55, 0.85, 0.5, 2.6], [-2.4, 0, 3.4, 0.6, 0.35], [-3.2, 0, 3.2, 0.2, 0.1]], 24);
-    h.prof([[-9.2, 3.1], [-10.6, 4.9], [-11.2, 4.95], [-10.4, 3.2]], 0.22).box(2.6, 0.08, 0.6, [0, 3.1, -8.4]); for (const s of [1, -1]) { h.col(...P).loft([[1.7, s * 1.42, 1.15, 0.1, 0.1], [1.4, s * 1.42, 1.15, 0.32, 0.34], [-1.9, s * 1.42, 1.15, 0.32, 0.34], [-2.2, s * 1.42, 1.15, 0.1, 0.1]], 18).col(...GLASS); for (let i = 0; i < 5; i++) h.cyl(0.22, 0.22, 0.05, [s * 1.24, 2.35, 2.2 - i * 0.95], [0, 0, PI / 2], 16); h.box(0.62, 0.55, 0.05, [s * 0.4, 2.35, 5.0], [-0.72, s * 0.22, 0]).box(0.05, 0.6, 0.7, [s * 1.09, 2.35, 4.35], [0, s * 0.12, 0]).col(...STEEL).tube(0.3, 0.24, 0.5, [s * 0.42, 3.5, 3.2], 16).col(...P).box(1.2, 0.1, 0.5, [s * 2.0, 1.7, 0.1]).col(0.7, 0.7, 0.66).tube(0.24, 0.24, 1.6, [s * 2.3, 1.35, 0.2], 14).tube(0.24, 0.24, 1.6, [s * 1.85, 1.35, 0.2], 14); wheel(h, s * 1.95, 0.42, -1.9, 0.42, 0.28); h.col(...STEEL).pipe([[s * 1.1, 1.2, -1.7], [s * 1.8, 0.45, -1.9]], 0.05).pipe([[s * 1.25, 2.6, -1.8], [s * 1.8, 0.5, -1.9]], 0.05); } wheel(h, 0.14, 0.3, 4.2, 0.3, 0.16); wheel(h, -0.14, 0.3, 4.2, 0.3, 0.16); h.col(...STEEL).cyl(0.05, 0.05, 0.9, [0, 0.8, 4.2]).cyl(0.13, 0.16, 0.7, [0, 4.25, 0.5]);
+    const hull = smooth([[5.62, 0, 1.78, 0.06, 0.06], [5.56, 0, 1.79, 0.38, 0.36], [5.36, 0, 1.83, 0.74, 0.7, 2.1], [5.0, 0, 1.9, 1.02, 0.95, 2.2], [4.4, 0, 1.99, 1.19, 1.13, 2.4], [3.2, 0, 2.05, 1.25, 1.2, 2.6], [-2.6, 0, 2.05, 1.25, 1.2, 2.6], [-4.2, 0, 2.4, 0.85, 0.8, 2.3], [-5.2, 0, 2.7, 0.48, 0.46], [-9.4, 0, 3.05, 0.24, 0.26], [-10.3, 0, 3.5, 0.12, 0.3]], 6), gl = new Kit();
+    glaze(gl, h, hull, [{ c: [[0.05, 2.02], [0.66, 2.02], [0.6, 2.72], [0.05, 2.8]] }, { side: 1, c: [[4.86, 2.06], [4.3, 2.06], [4.3, 2.72], [4.62, 2.72]] }, { side: 1, c: [[4.16, 2.02], [3.3, 2.02], [3.3, 2.76], [4.16, 2.76]] }, { c: [[0.12, 1.24], [0.6, 1.36], [0.66, 1.86], [0.12, 1.86]] }]);
+    h.loft(hull, 40).loft([[3.3, 0, 3.35, 0.3, 0.2], [2.9, 0, 3.45, 0.75, 0.45, 2.6], [0.2, 0, 3.55, 0.85, 0.5, 2.6], [-2.4, 0, 3.4, 0.6, 0.35], [-3.2, 0, 3.2, 0.2, 0.1]], 24);
+    h.prof([[-9.2, 3.1], [-10.6, 4.9], [-11.2, 4.95], [-10.4, 3.2]], 0.22).box(2.6, 0.08, 0.6, [0, 3.1, -8.4]); for (const s of [1, -1]) { h.col(...P).loft([[1.7, s * 1.42, 1.15, 0.1, 0.1], [1.4, s * 1.42, 1.15, 0.32, 0.34], [-1.9, s * 1.42, 1.15, 0.32, 0.34], [-2.2, s * 1.42, 1.15, 0.1, 0.1]], 18).col(...GLASS); for (let i = 0; i < 5; i++) gl.cyl(0.22, 0.22, 0.05, [s * 1.24, 2.35, 2.2 - i * 0.95], [0, 0, PI / 2], 16); h.col(...STEEL).tube(0.3, 0.24, 0.5, [s * 0.42, 3.5, 3.2], 16).col(...P).box(1.2, 0.1, 0.5, [s * 2.0, 1.7, 0.1]).col(0.7, 0.7, 0.66).tube(0.24, 0.24, 1.6, [s * 2.3, 1.35, 0.2], 14).tube(0.24, 0.24, 1.6, [s * 1.85, 1.35, 0.2], 14); wheel(h, s * 1.95, 0.42, -1.9, 0.42, 0.28); h.col(...STEEL).pipe([[s * 1.1, 1.2, -1.7], [s * 1.8, 0.45, -1.9]], 0.05).pipe([[s * 1.25, 2.6, -1.8], [s * 1.8, 0.5, -1.9]], 0.05); } wheel(h, 0.14, 0.3, 4.2, 0.3, 0.16); wheel(h, -0.14, 0.3, 4.2, 0.3, 0.16); h.col(...STEEL).cyl(0.05, 0.05, 0.9, [0, 0.8, 4.2]).cyl(0.13, 0.16, 0.7, [0, 4.25, 0.5]);
     r.col(0.22, 0.22, 0.22).cyl(0.36, 0.36, 0.18, [0, 0, 0], [0, 0, 0], 14); for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI; r.box(0.42, 0.045, 9.6, [Math.sin(a) * 5.6, -0.05, Math.cos(a) * 5.6], [0.012, a, 0.05]); }
     const tr = new Kit().col(0.22, 0.22, 0.22); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * PI; tr.box(0.05, 1.8, 0.24, [0, Math.cos(a) * 0.95, Math.sin(a) * 0.95], [a, 0, 0]); }
-    return { hull: h, rotor: r, rotorAt: [0, 4.6, 0.5], tail: tr, tailAt: [0.25, 4.7, -10.8], r: 6.5, h: 4.6, fly: 1 };
+    return { hull: h, glass: gl, rotor: r, mark: [1.25, 1.85, -2.2], rotorAt: [0, 4.6, 0.5], tail: tr, tailAt: [0.25, 4.7, -10.8], r: 6.5, h: 4.6, fly: 1 };
   },
   // attack helicopter with coaxial rotors
   ka52() {
     const h = new Kit(), r = new Kit();
-    h.loft([[7.0, 0, 1.75, 0.12, 0.12], [6.5, 0, 1.75, 0.45, 0.42], [5.4, 0, 1.9, 0.78, 0.8, 2.6], [3.2, 0, 2.1, 0.92, 1.0, 2.8], [0, 0, 2.2, 0.88, 1.0, 2.8], [-2.4, 0, 2.3, 0.6, 0.75, 2.5], [-6.6, 0, 2.55, 0.26, 0.34]], 28); for (const s of [1, -1]) { h.col(...P).loft([[1.6, s * 1.12, 2.95, 0.3, 0.3], [1.3, s * 1.12, 2.95, 0.42, 0.42], [-1.4, s * 1.12, 2.95, 0.38, 0.38], [-2.0, s * 1.15, 2.95, 0.28, 0.28]], 20).col(...DARK).tube(0.31, 0.31, 0.06, [s * 1.12, 2.95, 1.6], 18).col(...GLASS).box(0.72, 0.75, 0.04, [s * 0.4, 2.72, 4.55], [-0.95, s * 0.2, 0]).box(0.04, 0.7, 1.1, [s * 0.86, 2.6, 3.7], [0, s * 0.04, s * 0.22]).col(...P).box(2.6, 0.12, 0.9, [s * 2.2, 2.2, -0.2], [0, 0, s * -0.04]).box(0.14, 1.3, 1.1, [s * 1.9, 2.75, -6.5]).col(0.55, 0.55, 0.52).tube(0.24, 0.24, 1.7, [s * 2.2, 1.75, -0.1], 14).rbox(0.62, 0.42, 1.7, [s * 3.1, 1.8, -0.1]); for (let i = 0; i < 6; i++) h.tube(0.07, 0.07, 1.9, [s * 3.1 + (i % 3 - 1) * 0.18, 1.7 + (i / 3 | 0) * 0.2, -0.05], 8); h.col(...STEEL).tube(0.13, 0.11, 0.4, [s * 2.2, 1.75, 0.9], 12); wheel(h, s * 1.2, 0.42, -0.9, 0.42, 0.25); h.col(...STEEL).pipe([[s * 0.7, 1.4, -0.7], [s * 1.15, 0.45, -0.9]], 0.06); } h.col(...P).box(3.8, 0.1, 0.9, [0, 2.6, -6.5]).prof([[-5.4, 2.7], [-6.9, 4.4], [-7.6, 4.4], [-7.1, 2.7]], 0.16); wheel(h, 0, 0.35, 4.6, 0.35, 0.2); h.col(...STEEL).cyl(0.06, 0.06, 1, [0, 0.85, 4.6]).sph(0.33, [0, 1.15, 5.7]).tube(0.05, 0.035, 1.9, [-0.95, 1.7, 2.6], 10).cyl(0.12, 0.16, 2.1, [0, 4.0, 0]);
+    const cab = smooth([[5.95, 0, 2.3, 0.3, 0.05], [5.6, 0, 2.34, 0.62, 0.3, 2.4], [5.1, 0, 2.4, 0.78, 0.68, 2.8], [4.5, 0, 2.44, 0.88, 0.96, 3], [3.6, 0, 2.46, 0.93, 1.04, 3.2], [2.6, 0, 2.46, 0.92, 1.0, 3], [1.4, 0, 2.4, 0.8, 0.86, 2.6]], 6), gl = new Kit(); h.loft(cab, 40);
+    glaze(gl, h, cab, [{ c: [[0.04, 2.56], [0.6, 2.56], [0.58, 3.24], [0.04, 3.28]] }, { side: 1, c: [[5.0, 2.42], [4.5, 2.42], [4.42, 3.08], [4.62, 3.08]] }, { side: 1, c: [[4.38, 2.36], [3.5, 2.36], [3.5, 3.14], [4.3, 3.12]] }, { side: 1, c: [[3.38, 2.36], [2.62, 2.5], [2.72, 3.08], [3.38, 3.14]] }]);
+    h.loft(smooth([[7.0, 0, 1.72, 0.08, 0.08], [6.92, 0, 1.73, 0.3, 0.28], [6.6, 0, 1.76, 0.52, 0.48, 2.2], [5.9, 0, 1.82, 0.72, 0.66, 2.4], [5.0, 0, 1.92, 0.84, 0.82, 2.6], [3.2, 0, 2.1, 0.92, 1.0, 2.8], [0, 0, 2.2, 0.88, 1.0, 2.8], [-2.4, 0, 2.3, 0.6, 0.75, 2.5], [-6.6, 0, 2.55, 0.26, 0.34]], 5), 40); for (const s of [1, -1]) { h.col(...P).loft([[1.6, s * 1.12, 2.95, 0.3, 0.3], [1.3, s * 1.12, 2.95, 0.42, 0.42], [-1.4, s * 1.12, 2.95, 0.38, 0.38], [-2.0, s * 1.15, 2.95, 0.28, 0.28]], 20).col(...DARK).tube(0.31, 0.31, 0.06, [s * 1.12, 2.95, 1.6], 18).col(...P).box(2.6, 0.12, 0.9, [s * 2.2, 2.2, -0.2], [0, 0, s * -0.04]).box(0.14, 1.3, 1.1, [s * 1.9, 2.75, -6.5]).col(0.55, 0.55, 0.52).tube(0.24, 0.24, 1.7, [s * 2.2, 1.75, -0.1], 14).rbox(0.62, 0.42, 1.7, [s * 3.1, 1.8, -0.1]); for (let i = 0; i < 6; i++) h.tube(0.07, 0.07, 1.9, [s * 3.1 + (i % 3 - 1) * 0.18, 1.7 + (i / 3 | 0) * 0.2, -0.05], 8); h.col(...STEEL).tube(0.13, 0.11, 0.4, [s * 2.2, 1.75, 0.9], 12); wheel(h, s * 1.2, 0.42, -0.9, 0.42, 0.25); h.col(...STEEL).pipe([[s * 0.7, 1.4, -0.7], [s * 1.15, 0.45, -0.9]], 0.06); } h.col(...P).box(3.8, 0.1, 0.9, [0, 2.6, -6.5]).prof([[-5.4, 2.7], [-6.9, 4.4], [-7.6, 4.4], [-7.1, 2.7]], 0.16); wheel(h, 0, 0.35, 4.6, 0.35, 0.2); h.col(...STEEL).cyl(0.06, 0.06, 1, [0, 0.85, 4.6]).sph(0.33, [0, 1.15, 5.7]).tube(0.05, 0.035, 1.9, [-0.95, 1.7, 2.6], 10).cyl(0.12, 0.16, 2.1, [0, 4.0, 0]);
     r.col(0.22, 0.22, 0.22); for (const y of [0, 1.2]) { r.cyl(0.28, 0.28, 0.2, [0, y, 0]); for (let i = 0; i < 3; i++) { const a = i / 3 * 2 * PI + y; r.box(0.46, 0.05, 6.6, [Math.sin(a) * 3.9, y, Math.cos(a) * 3.9], [0.02, a, 0.05]); } }
-    return { hull: h, rotor: r, rotorAt: [0, 3.9, 0], r: 6, h: 5.2, fly: 1 };
+    return { hull: h, glass: gl, rotor: r, mark: [0.92, 2.05, 1.05], rotorAt: [0, 3.9, 0], r: 6, h: 5.2, fly: 1 };
   },
   // four engined transport, parked
   il76() {
@@ -154,7 +171,7 @@ export function wing(k, sec, camber = 0.02) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return k.add(g);
 }
 
-const paints = {};
+const paints = {}; let pane;
 export function paint(name, wreck = false) {
   return paints[name + wreck] ??= triMat({ map: wreck ? TEX.rust.map : camo(name), scale: wreck ? 0.35 : 0.24, nor: TEX.metal.nor, norScale: 0.6, norK: wreck ? 1.2 : 0.55, rough: wreck ? 0.95 : 0.72, metal: wreck ? 0.1 : 0.12, vertexColors: true, dust: wreck ? 0.35 : 0.55, dustTop: 1.35, dustColor: wreck ? 0x15120f : paint.dust, wear: wreck ? 0 : 0.35, color: wreck ? 0x4a3f38 : 0xffffff });
 }
@@ -162,7 +179,7 @@ paint.dust = 0x8a7a5c;
 export const setDust = (c) => { paint.dust = c; for (const k of Object.keys(paints)) { paints[k].dispose(); delete paints[k]; } };
 
 function parts(type) {
-  if (!cache.has(type)) { const m = MODELS[type](); const o = { ...m }; for (const k of ['hull', 'turret', 'gun', 'rotor', 'tail']) if (m[k]) { o[k] = m[k].build(); } if (o.gun) { o.gun.translate(...m.gunPivot.map((v) => -v)); } cache.set(type, o); }
+  if (!cache.has(type)) { const m = MODELS[type](); const o = { ...m }; for (const k of ['hull', 'turret', 'gun', 'rotor', 'tail', 'glass']) if (m[k]) { o[k] = m[k].build(); } if (o.gun) { o.gun.translate(...m.gunPivot.map((v) => -v)); } cache.set(type, o); }
   return cache.get(type);
 }
 export const vehicleInfo = (type) => parts(type);
@@ -171,11 +188,12 @@ export function vehicle(type, camoName, o = {}) {
   const m = parts(type), g = new THREE.Group(), mat = paint(camoName), mk = (geo) => { const x = new THREE.Mesh(geo, mat); x.castShadow = true; x.receiveShadow = true; return x; };
   g.userData = { type, info: m, meshes: [] }; const add = (p, x) => { p.add(x); g.userData.meshes.push(x); return x; };
   add(g, mk(m.hull));
+  if (m.glass) { const x = add(g, mk(m.glass)); x.material = pane ??= new THREE.MeshStandardMaterial({ color: 0x0d1418, roughness: 0.06, metalness: 0.35, envMapIntensity: 1.5 }); }
   if (m.turret) { g.turret = new THREE.Group(); g.add(g.turret); add(g.turret, mk(m.turret)); }
   if (m.gun) { g.gun = new THREE.Group(); g.gun.position.set(...m.gunPivot); add(g.gun, mk(m.gun)); g.turret.add(g.gun); if (m.elev) g.gun.rotation.x = -m.elev * (o.elev ?? 1); }
   if (m.rotor) { g.rotor = add(g, mk(m.rotor)); g.rotor.position.set(...m.rotorAt); }
   if (m.tail) { g.tail = add(g, mk(m.tail)); g.tail.position.set(...m.tailAt); }
-  if (o.mark && type !== 'howitzer') for (const s of [1, -1]) { const d = decal(0.75, 0.75, o.mark); const x = m.hull.boundingBox || (m.hull.computeBoundingBox(), m.hull.boundingBox); d.position.set(s * (x.max.x + 0.015), Math.min(1.25, m.h * 0.55), -m.r * 0.35); d.rotation.y = s * PI / 2; g.add(d); }
+  if (o.mark && type !== 'howitzer') for (const s of [1, -1]) { const d = decal(0.75, 0.75, o.mark); const x = m.hull.boundingBox || (m.hull.computeBoundingBox(), m.hull.boundingBox); if (m.mark) d.position.set(s * (m.mark[0] + 0.015), m.mark[1], m.mark[2]); else d.position.set(s * (x.max.x + 0.015), Math.min(1.25, m.h * 0.55), -m.r * 0.35); d.rotation.y = s * PI / 2; g.add(d); }
   return g;
 }
 // Tactical recognition signs, painted by hand.
