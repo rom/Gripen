@@ -124,6 +124,10 @@ export class World {
   // exactly the height of the triangle that is drawn
   sample(x, z) { const N = this.N, u = clamp((x + HALF) / this.cell, 0, N - 1.001), v = clamp((z + HALF) / this.cell, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = j * N + i, H = this.H; return a + b < 1 ? H[q] + (H[q + 1] - H[q]) * a + (H[q + N] - H[q]) * b : H[q + N + 1] + (H[q + N] - H[q + N + 1]) * (1 - a) + (H[q + 1] - H[q + N + 1]) * (1 - b); }
   height(x, z) { const h = this.sample(x, z); return this.waterY !== undefined ? Math.max(h, this.waterY) : h; }
+  // how much wood stands here (0 to 1), clearings around roads, towns and airfields left out
+  wood(x, z) { const M = this.woodMap; if (!M || Math.abs(x) > HALF || Math.abs(z) > HALF) return 0; const u = clamp((x + HALF) / SIZE * M.w - 0.5, 0, M.w - 1.001), v = clamp((z + HALF) / SIZE * M.w - 0.5, 0, M.w - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = j * M.w + i, g = M.g; return lerp(lerp(g[q], g[q + 1], a), lerp(g[q + M.w], g[q + M.w + 1], a), b) / 255; }
+  // the lowest place for a camera: above the crowns, which are only drawn to be seen from the outside
+  over(x, z) { return this.height(x, z) + 17 * sstep(0.12, 0.4, this.wood(x, z)); }
   // where wheels and boots stand: roads and concrete lie a little above the terrain
   floor(x, z) {
     let y = this.height(x, z); for (const q of this.slabs || []) if (Math.abs(x - q.x) <= q.w && Math.abs(z - q.z) <= q.d) y = Math.max(y, q.y);
@@ -153,7 +157,7 @@ export class World {
     for (const q of this.roadList) { line(pg, 1, q.pts, q.w + 14, T.tex[0] === 'snow' ? 'rgba(120,122,124,.7)' : 'rgba(112,100,78,.75)'); line(pg, 1, q.pts, q.w, q.rail ? '#57504a' : '#4e4d4b'); }
     this.lanes = []; for (const [tx, tz, R] of this.town) { const a = r() * 0.6 - 0.3, nk = R > 700 ? 4 : 2; for (let k = -nk; k <= nk; k++) for (const m of [0, Math.PI / 2]) { const o = k * R * 0.72 / nk, L = Math.sqrt(Math.max(0, R * R - o * o)), c = Math.cos(a + m), s = Math.sin(a + m), p = [-1, 1].map((e) => V(tx + c * L * e - s * o, 0, tz + s * L * e + c * o)); this.lanes.push([p, a + m, R, [tx, tz]]); line(pg, 1, p, 26, 'rgba(120,108,86,.35)'); line(pg, 1, p, 6.5, 'rgba(88,82,72,.95)'); } }
     const mix = (hex) => new THREE.Color(hex);
-    const pt = new THREE.CanvasTexture(paint); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8; pt.flipY = false; pt.wrapS = pt.wrapT = THREE.MirroredRepeatWrapping; const mt = new THREE.CanvasTexture(mask); mt.flipY = false; mt.wrapS = mt.wrapT = THREE.MirroredRepeatWrapping; this.paintCanvas = paint; this.maskTex = mt;
+    const pt = new THREE.CanvasTexture(paint); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8; pt.flipY = false; pt.wrapS = pt.wrapT = THREE.MirroredRepeatWrapping; const mt = new THREE.CanvasTexture(mask); mt.flipY = false; mt.wrapS = mt.wrapT = THREE.MirroredRepeatWrapping; this.paintCanvas = paint; this.maskTex = mt; { const w = mask.width, d = mg.getImageData(0, 0, w, w).data, g = new Uint8Array(w * w); for (let i = 0; i < w * w; i++) g[i] = d[i * 4 + 1]; this.woodMap = { w, g }; }
     const N = this.N, pos = new Float32Array(N * N * 3), idx = new Uint32Array((N - 1) ** 2 * 6); let q = 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) pos.set([-HALF + i * this.cell, this.H[j * N + i], -HALF + j * this.cell], (j * N + i) * 3);
     for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i; idx.set([a, a + N, a + 1, a + 1, a + N, a + N + 1], q); q += 6; }

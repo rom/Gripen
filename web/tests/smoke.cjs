@@ -79,6 +79,20 @@ const ready = (p) => p.waitForFunction(() => window.gripen?.back3d && !gripen.bu
         for (const film of ['opening', 'victory']) { F.clear(); F[film]().forEach((s, i) => { s.start?.(); people = Math.max(people, F.actors.length); F.actors.forEach((a, n) => { for (const b of F.actors.slice(n + 1)) if (a.group.position.distanceTo(b.group.position) < 0.5) bad.push(`${film} ${i}`); }); }); } F.clear(); return { people, bad };
       });
       check(`mission ${id} films show nobody twice`, !twins.bad.length, JSON.stringify(twins));
+      // in the films no aircraft leaps across the picture and no camera stands inside the crowns of a wood
+      const cut = await p.evaluate(() => {
+        const g = gripen.game, F = g.film, bad = new Set(); let step = 0, turn = 0; const dir = g.jet.pos.clone();
+        for (const film of ['opening', 'victory']) {
+          F.run(F[film]()); let last = new Map(), was = -1, look = null;
+          for (let n = 0; F.on && n < 4000; n++) {
+            const i = F.i; F.update(1 / 60); if (!F.on) break; if (F.i !== was) { was = F.i; last = new Map(); look = null; } if (i !== F.i || F.stageScene) continue;
+            const c = F.cam, q = c.position, f = 0.5 / Math.tan(c.fov * Math.PI / 360), W = g.world; if (q.y < W.height(q.x, q.z) + 13 && W.wood(q.x, q.z) > 0.45) bad.add(`${film} ${i} in the wood`);
+            c.getWorldDirection(dir); if (look) turn = Math.max(turn, dir.angleTo(look)); look = dir.clone();
+            for (const u of [...F.props, ...g.battle.units.filter((x) => x.jet).map((x) => ({ F: 1, group: x.mesh }))]) if (u.F && u.group?.visible) { const v = u.group.position.clone().applyMatrix4(c.matrixWorldInverse); if (v.z > -1 || v.length() > 500) { last.delete(u); continue; } const x = v.x / -v.z * f, y = v.y / -v.z * f, o = last.get(u); if (o && Math.abs(x) < 1 && Math.abs(y) < 0.6) step = Math.max(step, Math.hypot(x - o[0], y - o[1])); last.set(u, [x, y]); }
+          }
+        } g.flying = true; return { step, turn, bad: [...bad] };
+      });
+      check(`mission ${id} aircraft glide through the films`, cut.step < 0.03 && cut.turn < 0.03 && !cut.bad.length, JSON.stringify(cut));
       check(`mission ${id}`, r.ok && r.units > 0 && r.t > 5, JSON.stringify(r));
     }
     check('no errors in flight', !p.bad.length, p.bad.join(' | ').slice(0, 300)); await p.context().close();
