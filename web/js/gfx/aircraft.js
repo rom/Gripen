@@ -115,8 +115,9 @@ const pylon = (tall) => once('py' + tall, () => { const k = new Kit(); k.col(0.4
 export const OPERATORS = {
   gripen: { se: { scheme: 'gripen', roundel: 'se', tag: 'F 7' }, ukraine: { scheme: 'gripen', roundel: 'ua', tag: 'ЗСУ' }, nato: { scheme: 'gripen', roundel: 'nato', tag: 'NATO' }, cz: { scheme: 'gripen', roundel: 'nato' } },
   f18: { scheme: 'hornet', roundel: 'fi', number: 'HN-' }, f35fi: { scheme: 'stealth', roundel: 'fi', number: 'JF-' }, f35dk: { scheme: 'stealth', roundel: 'dk', number: 'L-' }, f35no: { scheme: 'stealth', roundel: 'no', number: '52' }, f16pl: { scheme: 'viper', roundel: 'pl', number: '40' },
+  typhoon: { scheme: 'typhoon', roundel: 'gb', number: 'ZK3' }, rafale: { scheme: 'rafale', roundel: 'fr', number: '30-' },
   f35: { scheme: 'stealth', roundel: 'nato', number: 'NA-' }, f16: { scheme: 'viper', roundel: 'nato', number: '41' },
-  su25: { scheme: 'frogfoot' }, su27: { scheme: 'flanker' }, su35: { scheme: 'su35' }, su34: { scheme: 'su34' }, su57: { scheme: 'felon' }, mig29: { scheme: 'fulcrum' }, mig35: { scheme: 'fulcrum' }, mig31: { scheme: 'foxhound' }, tu95: { scheme: 'bare' }, tu160: { scheme: 'white' }, a50: { scheme: 'bare' },
+  su25: { scheme: 'frogfoot' }, su27: { scheme: 'flanker' }, su35: { scheme: 'su35' }, su34: { scheme: 'su34' }, su30: { scheme: 'su30' }, su24: { scheme: 'fencer' }, tu22m: { scheme: 'backfire' }, su57: { scheme: 'felon' }, mig29: { scheme: 'fulcrum' }, mig35: { scheme: 'fulcrum' }, mig31: { scheme: 'foxhound' }, tu95: { scheme: 'bare' }, tu160: { scheme: 'white' }, a50: { scheme: 'bare' },
   erieye: { scheme: 'aew', roundel: 'ua', number: '10' }, globaleye: { scheme: 'aew', roundel: 'se', number: '940' }, tanker: { scheme: 'tanker', roundel: 'se', number: '84' }, shahed: { scheme: 'drone' }, orlan: { scheme: 'drone' }, hunter: { scheme: 'dark' },
 };
 const TYPE = { f35fi: 'f35', f35dk: 'f35', f35no: 'f35', f16pl: 'f16' };

@@ -210,6 +210,8 @@ const OUTFIT = {
   pilot_no: { sex: 'f', kind: 'pilot', flag: 'no', suit: 'suitSe', helmet: 0x2f3336, tag: 'FREYA' },
   pilot_dk: { sex: 'm', kind: 'pilot', flag: 'dk', suit: 'suit', helmet: 0x2f3336, tag: 'HOLGER' },
   pilot_pl: { sex: 'm', kind: 'pilot', flag: 'pl', suit: 'suit', helmet: 0xb9bdbb, tag: 'ORZEL', brow: 1 },
+  pilot_gb: { sex: 'f', kind: 'pilot', flag: 'gb', suit: 'suit', helmet: 0x3a4044, tag: 'LANCER' },
+  pilot_fr: { sex: 'm', kind: 'pilot', flag: 'fr', suit: 'suit', helmet: 0xc9cdcc, tag: 'MISTRAL', brow: 1 },
   pilot_ukraine: { sex: 'm', kind: 'pilot', flag: 'ukraine', suit: 'suit', helmet: 0x3b4a38, tag: 'KRUK', skinTint: 0xfff4ec, brow: 1 },
   controller: { sex: 'f', kind: 'crew', camo: 'navy', headset: 1, flag: 'sv' },
   controller_ua: { sex: 'f', kind: 'crew', camo: 'navy', headset: 1, flag: 'ukraine' },

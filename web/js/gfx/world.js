@@ -12,6 +12,12 @@ const conifer = { pine: 1.4, scots: 1, birch: 0.7 }, mixed = { pine: 0.8, oak: 1
 export const THEATERS = {
   finland: { tex: ['grass', 'soil', 'forest', 'rock'], tint: ['#7f8f55', '#93805c', '#4f5f38', '#8f8d86'], amp: 34, trees: conifer, woods: 0.62, fields: 'strips', pal: ['#a8ab58', '#7f8d4a', '#8fa353', '#b89d66'], lakes: 13, coast: '', dust: 0x7f7252, dirt: [0.22, 0.18, 0.13], treeTint: { pine: 0xb4c4a8, scots: 0xbccbab } },
   lapland: { tex: ['snow', 'snow', 'forest', 'rock'], tint: ['#d5dce4', '#c5ced8', '#9ba4a6', '#7d8086'], amp: 46, mount: 330, trees: { pine: 1.5, scots: 0.6, birch: 0.4 }, woods: 0.5, fields: 'none', lakes: 8, coast: '', dust: 0xc9d0d6, dirt: [0.55, 0.57, 0.6], treeTint: { pine: 0xb9c6c4, scots: 0xc0cac6 } },
+  norway: { tex: ['rock', 'snow', 'forest', 'snow'], tint: ['#8a8d84', '#c9d1d8', '#6d6f5c', '#dfe6ea'], amp: 60, mount: 640, trees: { birch: 1.4, bush: 0.8 }, woods: 0.2, fields: 'none', lakes: 5, coast: 'n', isles: 0.6, dust: 0x9aa0a0, dirt: [0.36, 0.36, 0.35], treeTint: { birch: 0xb9b48c }, sea: 0x123c4e },
+  aland: { tex: ['grass', 'soil', 'forest', 'rock'], tint: ['#8c9560', '#97805e', '#56643c', '#b99a8a'], amp: 20, trees: { ...conifer, birch: 0.9 }, woods: 0.5, fields: 'strips', pal: ['#a8ab58', '#8fa353', '#b89d66', '#9a9a55'], lakes: 3, coast: 'island', isles: 0.55, dust: 0xa08f7c, dirt: [0.36, 0.28, 0.24], treeTint: { pine: 0xb9c7ab, scots: 0xc0cda8 } },
+  denmark: { tex: ['grass', 'soil', 'forest', 'sand'], tint: ['#98a65a', '#a48b5e', '#5d6d3c', '#d6c8a0'], amp: 12, trees: { oak: 1.2, birch: 0.6, bush: 0.5 }, woods: 0.16, fields: 'strips', pal: ['#d9c23c', '#c3b266', '#8fa353', '#a8ab58', '#e0cb48'], river: 1, city: 1, coast: 'w', belt: 5600, isles: 0.62, dust: 0x8c7b58, dirt: [0.24, 0.19, 0.13], treeTint: { oak: 0xc9d49c }, sea: 0x1d5064 },
+  romania: { tex: ['grass', 'soil', 'forest', 'mud'], tint: ['#a4a45c', '#836c4b', '#5f6c3e', '#8a7a58'], amp: 28, trees: { oak: 0.9, bush: 1.1, birch: 0.3 }, woods: 0.24, fields: 'big', pal: ['#d6bc50', '#b7a94e', '#7f9546', '#a08a52', '#c9b45a'], river: 170, lakes: 7, city: 1, coast: 's', dust: 0x8d7a56, dirt: [0.2, 0.16, 0.11], treeTint: { oak: 0xc9d09a }, sea: 0x2b5a5c },
+  kharkiv: { tex: ['grass', 'soil', 'forest', 'soil'], tint: ['#9a9a58', '#5f4d3c', '#5f6a3e', '#6a5844'], amp: 38, trees: { oak: 1.1, birch: 0.5, scots: 0.4 }, woods: 0.24, fields: 'big', pal: ['#c9b052', '#4e4034', '#8a9548', '#b0a055', '#5a4938'], river: 80, lakes: 2, city: 1, coast: '', dust: 0x7c6a4e, dirt: [0.15, 0.12, 0.09], treeTint: { oak: 0xd0d29c } },
+  kherson: { tex: ['grass', 'soil', 'forest', 'sand'], tint: ['#b8a868', '#8a7350', '#74764a', '#dccaa0'], amp: 12, trees: { bush: 1.2, oak: 0.5, scots: 0.3 }, woods: 0.12, fields: 'big', pal: ['#d8c06a', '#b89c56', '#9aa050', '#6a5740', '#e0ca78'], river: 210, city: 1, coast: 's', islet: [-1700, 3300, 430], dust: 0xa8946a, dirt: [0.28, 0.23, 0.16], treeTint: { oak: 0xd6d3a0 }, sea: 0x1f5564 },
   petersburg: { tex: ['grass', 'soil', 'forest', 'sand'], tint: ['#8b9360', '#8f7d5c', '#59653f', '#b0a27c'], amp: 14, trees: conifer, woods: 0.4, fields: 'strips', pal: ['#8d9150', '#a59a60', '#7a8a4b', '#938160'], river: 1, coast: 'w', city: 1, dust: 0x7a6f58, dirt: [0.2, 0.17, 0.13], treeTint: { pine: 0xb4c4a8 } },
   gotland: { tex: ['grass', 'soil', 'forest', 'rock'], tint: ['#99a065', '#a8966b', '#5f6b41', '#c9c2ae'], amp: 17, trees: { scots: 1.4, pine: 0.4, oak: 0.5, bush: 0.4 }, woods: 0.4, fields: 'strips', pal: ['#c3b266', '#a8ab58', '#8fa353', '#cfc08a'], coast: 'island', dust: 0xb5a98a, dirt: [0.4, 0.36, 0.28], treeTint: { scots: 0xc3cdaa } },
   baltic: { tex: ['grass', 'soil', 'forest', 'sand'], tint: ['#8d9a5c', '#94805a', '#56643b', '#c4b487'], amp: 20, trees: { ...mixed, birch: 1 }, woods: 0.44, fields: 'strips', pal: ['#a8ab58', '#c3ab60', '#6f8d4a', '#9c8a58'], river: 1, lakes: 3, coast: 'w', dust: 0x7f7252, dirt: [0.24, 0.19, 0.13], treeTint: { pine: 0xb9c7ab } },
@@ -38,6 +44,9 @@ export class World {
   constructor(renderer, scene, o) { // o: theater, seed, sky, airfield, quality settings q
     this.r = renderer; this.scene = scene; this.o = o; this.T = THEATERS[o.theater]; this.q = o.q; this.group = new THREE.Group(); scene.add(this.group); this.rand = rng(hash(o.theater + o.seed)); this.noise = noise2(hash(o.theater + o.seed) % 9973); this.houses = []; this.blocked = [];
   }
+  woodAt(x, z) { const w = this.T.woods; return w && this.land(x, z) > 120 ? sstep(1 - w - 0.02, 1 - w + 0.06, this.noise.fbm(x / 1250 + 80, z / 1250 + 80, 4) * 1.25 - 0.06) : 0; }
+  // only the plan and the map, without anything to look at: for the mission editor
+  static plan(theater, seed) { const w = new World(null, { add() {} }, { theater, seed, foeBase: 1, roadbase: 1, q: { terrain: 241 } }); w.layout(); w.heights(); w.makeChart(); return w; }
   // built in steps so that the loading bar can move
   async build(step) {
     this.layout(); await step(0.1); this.heights(); await step(0.3); this.ground(); await step(0.45); await this.sky(); await step(0.55); this.roads(); for (const a of [this.air, this.air2]) if (a) this.airfield(a); this.quay(); if (this.waterY !== undefined) this.water(); await step(0.65); this.towns(); await step(0.75); this.forests(); await step(0.92); this.clouds(); this.makeChart();
@@ -54,8 +63,8 @@ export class World {
   land(x, z) {
     const c = this.T.coast; if (!c) return 1e5; const n = this.noise, w = (n.fbm(x / 5200 + 21, z / 5200 + 21, 3) - 0.5) * 3600 + (n.fbm(x / 900 + 4, z / 900 + 40, 3) - 0.5) * 700; let d;
     if (c === 'island') d = 9300 - Math.hypot(x / 1.02, z / 0.98) + w; else d = (c === 'w' ? x : c === 'e' ? -x : c === 'n' ? z : -z) + 5400 + w;
-    if (d < -1100) { const i = n.fbm(x / 1500 + 60, z / 1500 + 9, 3); if (i > 0.66) d = Math.max(d, (i - 0.69) * 5200); } // skerries
-    const h = this.harbor; if (h) { const u = (x - h.x) * h.ax + (z - h.z) * h.az, v = (x - h.x) * h.az - (z - h.z) * h.ax, k = (1 - sstep(520, 1300, Math.abs(v))) * (1 - sstep(700, 1700, Math.abs(u))); d = lerp(d, -u, k); if (u > 0) d = lerp(d, Math.min(d, -u), (1 - sstep(700, 1500, Math.abs(v))) * (1 - sstep(3200, 5200, u))); }
+    if (d < -1100 && !this.bare) { const i = n.fbm(x / 1500 + 60, z / 1500 + 9, 3); if (i > (this.T.isles || 0.69) - 0.03) d = Math.max(d, (i - (this.T.isles || 0.69)) * 5200); if (this.T.belt) d = Math.max(d, -d - this.T.belt); } // skerries
+    const h = this.harbor; if (h) { const u = (x - h.x) * h.ax + (z - h.z) * h.az, v = (x - h.x) * h.az - (z - h.z) * h.ax, k = (1 - sstep(520, 1300, Math.abs(v))) * (1 - sstep(700, 1700, Math.abs(u))); d = lerp(d, -u, k); if (u > 0) d = lerp(d, Math.min(d, -u), (1 - sstep(700, 1500, Math.abs(v))) * (1 - sstep(3200, 5200, u))); if (this.T.belt && u > 3000) d = Math.max(d, u - this.T.belt + w * 0.4); if (this.isle) d = Math.max(d, this.isle.R + w * 0.05 - Math.hypot(x - this.isle.x, z - this.isle.z)); }
     return d;
   }
   // the bare landscape, before roads and airfields are cut into it
@@ -78,7 +87,7 @@ export class World {
     this.waterY = T.coast || T.lakes || T.river ? 0 : undefined; this.heap = []; this.lakes = []; this.sites = []; this.siteY = new Map(); this.fieldsAir = [];
     const c = T.coast, home = this.o.home || (T.south ? [-2600, -8200] : c === 's' ? [-1800, -8200] : c === 'island' ? [-1500, 4600] : [2600 * (c === 'w' ? 1 : -1), 8200]), foe = this.o.foe || (T.south ? [900, 8200] : c === 's' ? [-2600, 2200] : c === 'n' ? [-1600, -2300] : c === 'w' ? [2400, -7600] : c === 'island' ? [1800, -4600] : [900, -8200]);
     if (this.o.airfield !== false) this.fieldsAir.push(this.air = { x: home[0], z: home[1], L: 3000, W: 60 }); if (this.o.foeBase) this.fieldsAir.push(this.air2 = { x: foe[0], z: foe[1], L: 3000, W: 60 });
-    if (c) { const t = c === 'island' ? [0, -9000, 0, -1] : c === 'w' ? [-5400, -900, -1, 0] : c === 'n' ? [900, -5400, 0, -1] : [900, 5400, 0, 1]; this.harbor = null; let [x, z, ax, az] = t; const step = c === 'w' ? [40, 0] : [0, -40 * az]; x += ax * 4200; z += az * 4200; for (let i = 0; i < 260 && this.land(x, z) < 0; i++) { x += step[0]; z += step[1]; } this.harbor = { x, z, ax, az }; }
+    if (c) { const t = c === 'island' ? [0, -9000, 0, -1] : c === 'w' ? [-5400, -900, -1, 0] : c === 'n' ? [900, -5400, 0, -1] : [900, 5400, 0, 1]; this.harbor = null; this.bare = !!T.isles; let [x, z, ax, az] = t; const step = c === 'w' ? [40, 0] : [0, -40 * az]; x += ax * 4200; z += az * 4200; for (let i = 0; i < 260 && this.land(x, z) < 0; i++) { x += step[0]; z += step[1]; } this.bare = false; this.harbor = { x, z, ax, az }; if (T.islet) { const [u, v, R] = T.islet, [ix, iz] = this.place(['sea', u, v]); this.isle = { x: ix, z: iz, R }; } }
     // roads: one along the map, one across, and a railway beside the first
     const zs = c === 'n' ? -900 : c === 's' ? -900 : 0, main = [], side = [], rail = [], x0 = this.harbor && c !== 'w' ? this.harbor.x - 700 : -3200, zh = c === 'w' ? this.harbor.z + 260 : zs;
     for (let i = 0; i <= 14; i++) { const x = -E + i * E / 7; main.push([x, zh + (i % 2 ? 1 : -1) * r.range(0.1, 1) * 330]); rail.push([x, zh + 1500 + (i % 2 ? 1 : -1) * r.range(0.1, 1) * 210]); }
@@ -104,7 +113,7 @@ export class World {
   }
   // Mission places: [x, z] or [name, dx, dz]. Names: town0.., s0.., road, side and rail
   // (then x or z along it, and a sidestep), cross, bridge, railbridge, station, harbor,
-  // sea (dx along the coast, dz out from it), air, air2, road90.
+  // sea (dx along the coast, dz out from it), isle (the lone island off the coast), air, air2, road90.
   place(a) {
     if (typeof a[0] === 'number') return [a[0], a[1]]; const [k, dx = 0, dz = 0] = a, near = (l, f) => l.reduce((m, q) => (f(q) < f(m) ? q : m));
     if (k.startsWith('town')) { const t = this.town[+k[4] || 0] || this.town[0]; return [t[0] + dx, t[1] + dz]; } if (/^s\d/.test(k)) { const t = this.sites[+k[1] % this.sites.length]; return [t[0] + dx, t[1] + dz]; }
@@ -143,7 +152,6 @@ export class World {
   ground() {
     const T = this.T, r = this.rand, C = this.q.map, px = C / SIZE, X = (x) => (x + HALF) * px, n = this.noise;
     // colour variation: fields, tracks, yards, verges
-    this.woodAt = (x, z) => (T.woods && this.land(x, z) > 120 ? sstep(1 - T.woods - 0.02, 1 - T.woods + 0.06, n.fbm(x / 1250 + 80, z / 1250 + 80, 4) * 1.25 - 0.06) : 0);
     const paint = canvas(C, C, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, C, C); g.globalAlpha = 0.5; for (let i = 0; i < 900; i++) { const x = r() * C, y = r() * C, R = r.range(0.008, 0.05) * C, q = g.createRadialGradient(x, y, 0, x, y, R), v = r.int(92, 166); q.addColorStop(0, `rgba(${v + 8},${v},${v - 10},.35)`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R); } g.globalAlpha = 1; });
     const mask = canvas(C / 2, C / 2, (g, W) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, W); }), pg = paint.getContext('2d'), mg = mask.getContext('2d');
     if (T.fields !== 'none') {

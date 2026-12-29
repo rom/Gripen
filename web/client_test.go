@@ -86,7 +86,7 @@ func TestClientReferences(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []string{"school", "finland", "lapland", "petersburg", "gotland", "baltic", "poland", "kaliningrad", "donbas", "crimea", "kyiv", "blacksea", "azov", "zaporizhzhia", "belarus", "suwalki"} {
+	for _, c := range []string{"school", "finland", "lapland", "norway", "aland", "petersburg", "gotland", "denmark", "baltic", "poland", "kaliningrad", "romania", "donbas", "crimea", "kyiv", "kharkiv", "kherson", "blacksea", "azov", "zaporizhzhia", "belarus", "suwalki"} {
 		if _, err := fs.Stat(Files, "assets/cards/"+c+".jpg"); err != nil {
 			t.Error(err)
 		}

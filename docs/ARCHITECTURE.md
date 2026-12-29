@@ -41,7 +41,7 @@ Plain ES modules with no build step: what is in `web/` is what the browser runs.
 |---|---|
 | `core/` | `settings` (stored choices, server defaults, progress), `i18n`, `input` (keys, mouse, gamepad, touch), `audio` (effects, music, recorded speech) |
 | `gfx/` | `airframes`, `aircraft` and `livery` (every aircraft and its paint), `cockpit` and `displays`, `human`, `sets` (briefing room, radar aircraft cabin), `vehicles`, `ships`, `buildings`, `trees`, `flags`, `fx`, `trails`, `world` (terrain, sea, sky, roads, towns), `common` |
-| `game/` | `game` (one mission), `flight`, `battle`, `air` (aircraft, missiles, bombs), `pilot` (the computer's pilots), `units`, `arms` (weapons, stations, loads), `missions`, `hud`, `radio` (every spoken line), `film`, `stage` (renderer and picture grading) |
+| `game/` | `custom` (free flight, instant action and editor missions), `game` (one mission), `flight`, `battle`, `air` (aircraft, missiles, bombs), `pilot` (the computer's pilots), `units`, `arms` (weapons, stations, loads), `missions`, `hud`, `radio` (every spoken line), `film`, `stage` (renderer and picture grading) |
 | `ui/` | `screens`, `hudui`, `help`, `backdrop` (the apron behind the menu and the hangar), `dom` |
 
 `main.js` holds the `app` object: which screen is shown, the change between
@@ -130,12 +130,25 @@ English, Swedish and Ukrainian.
 | `stop(tag, max, text)` | the mission is lost when `max` of them get through |
 | `hold(seconds, text)` | hold out this long |
 | `ident(tag, count, text)` | fly close enough to identify them |
+| `jam(tag, seconds, text)` | keep these radars blind for so long, with the Arexis pod |
 | `reach`, `fuel`, `land` | fly somewhere, refuel, land |
 
 A type is a name from `units.js`, or a list to take turns from. A place is
 `[x, z]` or a name that `place` in `world.js` knows. The comment at the top of
 `missions.js` lists the rest. To try a mission without earning it, run with
 `-unlock-all`.
+
+### Missions outside the campaigns
+
+`custom.js` turns the choices for free flight and instant action, and the plans from
+the editor, into the same kind of mission data, marked with `own`. `main.js` keeps
+such missions away from medals, progress and the top 10.
+
+A plan is small JSON: place, seed, weather, load, start and up to 40 groups of units.
+`cleanPlan` checks every field and is the only way in, so a mission from a stranger
+can contain nothing but known units, numbers within limits and plain text. The editor
+(`ui/create.js`) draws the chart from `World.plan`, which computes the same layout and
+heights as the real landscape without drawing anything.
 
 ## Languages
 
@@ -166,6 +179,6 @@ references between client files.
 make browser-test
 ```
 
-starts the real program and drives a browser through the menus in both
-languages, two phone sizes, three missions with the demo pilot, and
+starts the real program and drives a browser through the menus in all
+languages, the mission editor, two phone sizes, missions with the demo pilot, and
 the high score list. It needs Node with Playwright.

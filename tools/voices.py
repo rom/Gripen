@@ -28,9 +28,9 @@ BAND = {
     "warn": "highpass=f=260,lowpass=f=5200,equalizer=f=2600:t=q:w=1:g=3,acompressor=threshold=-20dB:ratio=5:attack=3:release=50,volume=1.5",
     "room": "highpass=f=90,acompressor=threshold=-20dB:ratio=3:attack=5:release=90,aecho=0.8:0.5:23|37:0.10|0.06,volume=1.5",
 }
-SAY = {"en": {"Su ": "S U ", "Bears": "Bears", "SAMs": "sams", "C/D": "C D", "IL-": "Ill ", "Suwałki": "Suvalki", "Shaheds": "Shah heds"}, "sv": {"Suwałki": "Suvalki", "SA-": "S A ", "C/D": "C D"},
+SAY = {"en": {"Su ": "S U ", "Bears": "Bears", "SAMs": "sams", "C/D": "C D", "IL-": "Ill ", "Suwałki": "Suvalki", "Shaheds": "Shah heds", "Constanța": "Constantsa", "Chișinău": "Kishinow", "Focșani": "Fokshani"}, "sv": {"Suwałki": "Suvalki", "SA-": "S A ", "C/D": "C D", "Constanța": "Constantsa", "Chișinău": "Kisjinau", "Focșani": "Foksjani"},
     "uk": {"’": "'", "«": "", "»": "", "Gripen": "Ґріпен", "GlobalEye": "Глобал Ай", "Saab 340 Erieye": "Сааб триста сорок Еріай", "Erieye": "Еріай", "HMS Visby": "Вісбю", "RBS 15": "ер бе ес п'ятнадцять", "Taurus": "Таурус", "Meteor": "Метеор", "HARM": "Гарм", "HIMARS": "Гаймарси", "Mjölner": "Мйольнір",
-        "F-35": "Еф тридцять п'ять", "F-16": "Еф шістнадцять", "Су-57": "Су п'ятдесят сім", "Су-30": "Су тридцять", "Су-27": "Су двадцять сім", "Су-25": "Су двадцять п'ять", "Су-24": "Су двадцять чотири", "МіГ-31": "Міг тридцять один", "МіГ-29": "Міг двадцять дев'ять", "Ту-160": "Ту сто шістдесят", "Іл-76": "Іл сімдесят шість", "А-50": "А п'ятдесят", "С-400": "Ес чотириста", "С-70": "Ес сімдесят"}}
+        "F-35": "Еф тридцять п'ять", "F-16": "Еф шістнадцять", "Су-57": "Су п'ятдесят сім", "Су-30": "Су тридцять", "Су-27": "Су двадцять сім", "Су-25": "Су двадцять п'ять", "Су-24": "Су двадцять чотири", "МіГ-31": "Міг тридцять один", "МіГ-29": "Міг двадцять дев'ять", "Су-34": "Су тридцять чотири", "Ту-22М3": "Ту двадцять два ем три", "Ту-95": "Ту дев'яносто п'ять", "Мі-24": "Мі двадцять чотири", "Ту-160": "Ту сто шістдесят", "Іл-76": "Іл сімдесят шість", "А-50": "А п'ятдесят", "С-400": "Ес чотириста", "С-70": "Ес сімдесят"}}
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--voices", required=True); ap.add_argument("--only", nargs="*"); ap.add_argument("--force", action="store_true"); a = ap.parse_args()

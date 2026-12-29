@@ -15,7 +15,7 @@ const FORM = [[38, 4, -34], [-38, 4, -34], [76, 8, -68], [-76, 8, -68]];
 export const airMixin = {
   addAir(u, s) {
     const K = u.K, frame = MODEL[u.type] || u.type, w = this.world, foe = u.side === 'e';
-    const m = u.model = u.type === 'kh' ? { group: new THREE.Group().add(storeMesh('taurus')), F: { r: 5, ground: 0 }, update() {} } : new Aircraft(u.type === 'parked' ? (s.frame || ['su27', 'su34', 'mig31'][u.id % 3]) : frame, { country: u.side === 'f' ? this.country : 'se', operator: typeof s.op === 'string' ? { roundel: s.op } : s.op, gear: u.type === 'parked', number: s.number || String(11 + (u.id * 13) % 80), lights: s.lights ?? !foe, load: /^gripen/.test(u.type) ? { tip: 'iris', outer: 'amraam', inner: 'tank11', belly: 'amraam', pod: '' } : null }); u.mesh = m.group; u.rad = m.F.big ? m.F.r * 0.8 : 8; u.h = 4; this.group.add(u.mesh);
+    const m = u.model = u.type === 'kh' ? { group: new THREE.Group().add(storeMesh('taurus')), F: { r: 5, ground: 0 }, update() {} } : new Aircraft(u.type === 'parked' ? (s.frame || ['su27', 'su34', 'su24', 'su30', 'mig31'][u.id % 5]) : frame, { country: u.side === 'f' ? this.country : 'se', operator: typeof s.op === 'string' ? { roundel: s.op } : s.op, gear: u.type === 'parked', number: s.number || String(11 + (u.id * 13) % 80), lights: s.lights ?? !foe, load: /^gripen/.test(u.type) ? { tip: 'iris', outer: 'amraam', inner: 'tank11', belly: 'amraam', pod: '' } : null }); u.mesh = m.group; u.rad = m.F.big ? m.F.r * 0.8 : 8; u.h = 4; this.group.add(u.mesh);
     if (u.type === 'parked') { u.rad = 9; u.y = w.floor(u.x, u.z) - m.F.ground; u.mesh.position.set(u.x, u.y, u.z); u.mesh.rotation.y = u.yaw; m.update(1, { gear: 1 }); return u; }
     const h = w.height(u.x, u.z), n = u.id % 5; u.alt = s.alt ?? (K.role === 'drone' ? 260 : 2200); u.y = Math.max(h + 60, u.alt + (n - 2) * (K.slow ? 18 : 60)); u.v = K.v; u.home = [u.x, u.z]; u.state = 'cruise'; u.bvr = K.bvr ? K.bvr[0] : 0; u.ir = K.ir || 0; u.shells = 150; u.cool = 2 + R() * 4; u.decoys = Math.round(3 + (K.skill || 0) * 5); u.ag = foe ? 0 : 4;
     if (!K.slow && !K.big) { const j = u.jet = new Jet({ pos: [u.x, u.y, u.z], hdg: PI - u.yaw, speed: K.v, g: K.g, thrust: clamp(K.v / 235, 0.85, 1.7), fuel: 1, throttle: 0.72 }); j.burnK = 0; }
@@ -23,7 +23,7 @@ export const airMixin = {
   },
   airPose(u, dt) {
     const m = u.model, j = u.jet; if (j) { u.x = j.pos.x; u.y = j.pos.y; u.z = j.pos.z; u.yaw = PI - j.hdg; u.v = j.speed; m.group.position.copy(j.pos); m.group.quaternion.copy(j.q); m.update(dt, { burner: j.burner, pitch: j.stick.y, roll: j.stick.x }); }
-    else { m.group.position.set(u.x, u.y, u.z); m.group.rotation.set(-(u.climb || 0), u.yaw, u.bank || 0, 'YXZ'); m.update(dt, { burner: u.type === 'tu160' ? 0.15 : 0 }); }
+    else { m.group.position.set(u.x, u.y, u.z); m.group.rotation.set(-(u.climb || 0), u.yaw, u.bank || 0, 'YXZ'); m.update(dt, { burner: ['tu160', 'tu22m'].includes(u.type) ? 0.15 : 0 }); }
     if (u.y > 5200 && !u.K.slow && this.near(u, 14000)) { u.con ??= this.trails.add({ life: 16, w0: 0.8, w1: 9, a: 0.55, step: 60, c: [1, 1, 1] }); this.trails.push(u.con, u.x - Math.sin(u.yaw) * u.rad * 1.6, u.y, u.z - Math.cos(u.yaw) * u.rad * 1.6); }
   },
   vel(u, o = V()) { return u.jet ? o.copy(u.jet.vel) : o.set(Math.sin(u.yaw) * u.v, 0, Math.cos(u.yaw) * u.v); },
@@ -48,11 +48,11 @@ export const airMixin = {
     if (j.pos.y > 7000 && want.y > 0) { want.y = Math.min(want.y, (8000 - j.pos.y) / 3000); want.normalize(); } Object.assign(j.stick, j.steer(want, hard)); j.throttle = clamp(0.62 + (speed - j.speed) * 0.018, 0.05, speed > K.v * 1.1 ? 1 : 0.88); j.brake = j.speed > speed + 45 ? 0.8 : 0; u.cool -= dt; j.step(dt, h); if (j.pos.y < h + 3) { u.hp = 0; this.hit(u, 1, {}); return; } if (u.hp < K.hp * 0.55) this.damageTrail(u); this.airPose(u, dt);
   },
   damageTrail(u) { u.smk ??= this.trails.add({ life: 5, w0: 0.7, w1: 6, a: 0.65, c: [0.13, 0.12, 0.12], step: 30 }); this.trails.push(u.smk, u.x, u.y, u.z); },
-  leave(u) { u.gone = true; u.mesh.visible = false; if (u.con) u.con.done = true; },
+  leave(u) { u.gone = true; u.safe = u.side === 'f'; u.mesh.visible = false; if (u.con) u.con.done = true; },
   // pick a task every third of a second
   choose(u) {
     const s = u.spec, K = u.K, foe = u.side === 'e', hold = this.t < (s.hold || 0); u.threat = null; let b = 1e9; for (const m of this.missiles) if (m.target === u && !m.fooled) { const d = m.pos.distanceTo(u.jet.pos); if (d < b && d < 7000 + 2500 * (K.skill - 1)) { b = d; u.threat = m; } }
-    if (u.leaving) { u.state = 'leave'; return; } if (K.role === 'strike' && u.goal && !s.fighter) { u.state = 'strike'; return; } if (s.passive || hold) { u.state = 'cruise'; return; }
+    if (u.leaving) { u.state = 'leave'; return; } if ((K.role === 'strike' || s.raid) && u.goal && !s.fighter) { u.state = 'strike'; return; } if (s.passive || hold) { u.state = 'cruise'; return; }
     const a50 = foe && this.units.some((q) => q.type === 'a50' && q.alive), linked = !foe && this.links?.some((l) => l.u.K.aew); let best = null, bd = 1e9; const j = u.jet, f = j.dir(a4);
     for (const e of this.airs(u.side)) { if (!foe && this.toLook(e)) continue; const d = this.dist(u, e), off = f.angleTo(a3.set(e.x - u.x, e.y - u.y, e.z - u.z)), rad = K.radar * (foe ? this.D.foeR : 1) * Math.min(1.2, (e.K.rcs || 1) ** 0.3) * (e.me && this.pods.has('jam') ? 0.7 : 1) * (e.me && !this.radar ? 0.85 : 1); const sees = d < 3800 || a50 || linked || (d < rad && off < 1.15 && this.los(u.x, u.y, u.z, e.x, e.y, e.z)); if (!sees) continue; let w = d * (e === u.enemy ? 0.7 : 1) * (e.me ? 1 : 1.12); if (s.prey && e.tag === s.prey) w *= 0.45; if (!foe && e.K.bvr) w *= 0.75; if (!foe && this.units.some((o) => o !== u && o.side === 'f' && o.enemy === e)) w *= 1.5; if (w < bd) { bd = w; best = e; } }
     if (!foe && s.wing) { const o = this.order, me = this.me; if (o === 'home') { u.state = 'wing'; u.enemy = null; return; } if (o === 'attack' && this.wingTarget?.alive) { const g = this.wingTarget; if (g.K.cl === 'air') { u.enemy = g; u.state = 'fight'; } else { u.goalU = g; u.enemy = null; u.state = u.ag > 0 ? 'ground' : 'wing'; } return; } if (o === 'cover' && best && this.dist(best, me) > 9500 && bd > 6000) best = null; }
@@ -69,7 +69,7 @@ export const airMixin = {
   decoyFrom(u, dt) { if (u.decoys <= 0 || (u.decT = (u.decT || 0) - dt) > 0) return; u.decT = 0.7; u.decoys--; this.puffDecoys(a1.set(u.x, u.y, u.z), this.vel(u, a2)); for (const m of this.missiles) if (m.target === u && !m.fooled && m.pos.distanceTo(u.jet?.pos || a1.set(u.x, u.y, u.z)) < 3000 && R() < 0.10 * u.K.skill * (u.side === 'e' ? 2 / this.D.pk / 1.4 : 1.6)) m.fooled = true; },
   puffDecoys(p, v) { for (const s of [1, -1]) this.decoys.push({ pos: p.clone(), vel: V(s * 14, -12, 0).add(v.clone().multiplyScalar(0.7)), t: 0 }); },
   // an attack aircraft over its target
-  strike(u) { u.out = 1; const [x, z] = u.goal, n = u.K.big ? 8 : 4; for (let i = 0; i < n; i++) this.later(0.8 + i * 0.22, () => this.blast(x + spread(45), this.world.height(x, z), z + spread(45), { dmg: 190 * (u.side === 'e' ? this.D.foe : 1), rad: 32, k: 0.95, side: u.side })); this.arrive(u); },
+  strike(u) { u.out = 1; const [x, z] = u.goal, n = u.K.big ? 8 : 4; for (let i = 0; i < n; i++) this.later(0.8 + i * 0.22, () => this.blast(x + spread(45), this.world.height(x, z), z + spread(45), { dmg: u.side === 'e' ? 190 * this.D.foe : 420, rad: 32, k: 0.95, side: u.side })); this.arrive(u); },
   // bombers, radar aircraft, tankers and drones hold course and height
   slowFly(u, dt) {
     const K = u.K, s = u.spec, g = u.goal, h = this.world.height(u.x, u.z), rate = K.slow ? 0.4 : 0.075; let yaw = u.yaw, alt = K.role === 'drone' ? Math.max(u.alt, h + 70) : u.alt; u.v = s.v || K.v;
@@ -81,10 +81,10 @@ export const airMixin = {
     if (K.tail && this.me.alive && this.dist(u, this.me) < 1100 && u.side === 'e' && !s.passive) { u.gacc = (u.gacc || 0) + dt * 7 * (this.t % 4 < 1.6 ? 1 : 0); while (u.gacc > 1) { u.gacc--; this.shootAt(u, this.me, 900, 0.028, 5, [u.x - Math.sin(u.yaw) * u.rad, u.y, u.z - Math.cos(u.yaw) * u.rad]); } }
   },
   heloFly(u, dt) {
-    const K = u.K, g = u.goal || [u.x, u.z], dx = g[0] - u.x, dz = g[1] - u.z, d = Math.hypot(dx, dz), h = this.world.floor(u.x, u.z); if (u.type === 'ka52' && d < 1100) u.orb = 1;
+    const K = u.K, g = u.goal || [u.x, u.z], dx = g[0] - u.x, dz = g[1] - u.z, d = Math.hypot(dx, dz), h = this.world.floor(u.x, u.z); if (u.K.mg && d < 1100) u.orb = 1;
     if (u.orb) { u.v = damp(u.v, 40, 0.5, dt); const a = Math.atan2(u.x - g[0], u.z - g[1]) + 1.2, y = Math.atan2(g[0] + Math.sin(a) * 900 - u.x, g[1] + Math.cos(a) * 900 - u.z); u.yaw += clamp(wrap(y - u.yaw), -0.6, 0.6) * dt; u.y = damp(u.y, h + 95, 0.6, dt); this.heloShoot(u, dt); }
     else if (u.type === 'mi8' && d < 9 && !u.leave) { u.v = damp(u.v, 0, 3, dt); u.y = Math.max(h, u.y - 5 * dt); if (u.y - h < 0.2) { u.y = h; u.wait = (u.wait || 0) + dt; if (u.wait > 2 && !u.off) { u.off = 1; for (let i = 0; i < 6; i++) this.later(i * 0.6, () => u.alive && this.spawnNear('soldier', u, -7, 5)); } if (u.wait > 7) { u.leave = 1; this.arrive(u); u.goal = [u.x, u.z < 0 ? -16000 : 16000]; } } }
-    else { const v = u.leave ? K.v : Math.min(K.v, 4 + d * 0.09), y = Math.atan2(dx, dz); u.v = damp(u.v, v, 0.8, dt); u.yaw += clamp(wrap(y - u.yaw), -0.9, 0.9) * dt * 1.4; const th = h + (u.leave ? 60 : Math.min(u.spec.alt ?? 70, 6 + d * 0.13)); u.y = Math.max(h + 0.5, u.y + clamp((th - u.y) * 0.8, -12, 9) * dt); if (u.leave && Math.abs(u.z) > 13000) this.leave(u); if (u.type === 'ka52') this.heloShoot(u, dt); }
+    else { const v = u.leave ? K.v : Math.min(K.v, 4 + d * 0.09), y = Math.atan2(dx, dz); u.v = damp(u.v, v, 0.8, dt); u.yaw += clamp(wrap(y - u.yaw), -0.9, 0.9) * dt * 1.4; const th = h + (u.leave ? 60 : Math.min(u.spec.alt ?? 70, 6 + d * 0.13)); u.y = Math.max(h + 0.5, u.y + clamp((th - u.y) * 0.8, -12, 9) * dt); if (u.leave && Math.abs(u.z) > 13000) this.leave(u); if (u.K.mg) this.heloShoot(u, dt); }
     u.x += Math.sin(u.yaw) * u.v * dt; u.z += Math.cos(u.yaw) * u.v * dt; u.alt = u.y - this.world.floor(u.x, u.z);
   },
   heloShoot(u, dt) { u.cad -= dt; if (u.cad > 0) return; u.cad = 4 + R() * 4; const t = this.units.filter((e) => e.alive && e.side === 'f' && e.K.cl !== 'air' && Math.hypot(e.x - u.x, e.z - u.z) < 2400); if (!t.length) return; const e = t[Math.floor(R() * t.length)]; for (let i = 0; i < 6; i++) this.later(i * 0.16, () => { if (!u.alive) return; const d = V(e.x + spread(26) - u.x, e.y - u.y, e.z + spread(26) - u.z).normalize(); this.fire({ id: 'arak1', g: 'rkt', side: 'e', by: u, pos: V(u.x, u.y - 1, u.z), dir: d, v0: 120, v: 640, life: 8, dmg: 26, rad: 9 }); }); this.emit('shot', u); },

@@ -11,7 +11,7 @@ import { ARMS, PRESETS, VARIANTS, legal } from '../game/arms.js';
 import { settings } from '../core/settings.js';
 import { audio } from '../core/audio.js';
 
-const PI = Math.PI, HELO = ['mi8', 'ka52', 'il76'];
+const PI = Math.PI, HELO = ['mi8', 'ka52', 'mi24', 'il76'];
 export const CAMOS = { t55: 'tankSand', btr: 'tankThree', scud: 'tankGreen', m1: 'tankNato', bradley: 'tankNato' };
 const ACTS = { pilot: ['helmet', 'thumbs', 'salute'], jtac: ['radio', 'talk'], contr: ['radio', 'talk'], crew: ['marshal', 'talk', 'work'], soldi: ['guard', 'aim', 'kneel', 'march'], offic: ['arms', 'talk', 'salute'] };
 export class Backdrop {
