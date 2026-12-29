@@ -44,7 +44,7 @@ const (
 
 // Campaigns and countries the score API accepts.
 var (
-	Campaigns = []string{"school", "finland", "lapland", "petersburg", "gotland", "baltic", "poland", "kaliningrad", "donbas", "crimea", "kyiv", "blacksea", "azov", "zaporizhzhia", "belarus", "suwalki"}
+	Campaigns = []string{"school", "finland", "lapland", "norway", "aland", "petersburg", "gotland", "denmark", "baltic", "poland", "kaliningrad", "romania", "donbas", "crimea", "kyiv", "kharkiv", "kherson", "blacksea", "azov", "zaporizhzhia", "belarus", "suwalki"}
 	Countries = []string{"se", "ukraine", "nato"}
 	Variants  = []string{"", "C", "D", "E", "F"}
 )

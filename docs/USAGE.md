@@ -67,6 +67,34 @@ have chosen. The short version:
 The first two missions of each campaign are open. Each one you finish opens the
 next. Flight school has three short lessons and is the place to start.
 
+## Free flight and instant action
+
+The second entry in the menu is for flying without a campaign. **Free flight** has
+no enemies and no end. **Instant action** sends the enemies you choose, in waves.
+Place, weather, armament, start and wingmen are yours to decide. Country, aircraft
+and difficulty are the ones chosen under **Fly**. These flights, and your own
+missions, give no medals and do not count for the top 10.
+
+## The mission editor
+
+1. Choose place and weather under **Setting**. The map shows the real landscape,
+   with roads, railway, towns and airfields. **Landscape** picks another version.
+2. Choose a unit under the map, press **Place on the map** and click. Ships need
+   water, vehicles need land, and bridges go where the bridges are.
+3. Select a unit to change it: number, altitude, when it arrives and where it goes.
+   Drag it to move it.
+4. Give it a **task for the pilot**: destroy, stop before it arrives, identify, jam
+   or protect. The objectives follow from the tasks. You can add a landing at the
+   end or a time to hold out.
+5. **To the briefing** tries the mission. Back in the editor everything is still there.
+
+On the keyboard the arrow keys move a cross on the map, `Shift` makes the steps
+longer, `Enter` places or selects and `Delete` removes.
+
+**Save** keeps up to 60 missions in the browser. **Share or open** shows the mission as
+text, to send to somebody, download as a file, or paste to open somebody else's.
+Nothing is sent to the server.
+
 ## Settings
 
 - **Game:** language, difficulty, country, aircraft, paint, flight assistance, units, films, subtitles

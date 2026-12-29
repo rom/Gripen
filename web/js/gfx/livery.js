@@ -16,6 +16,7 @@ export const ROUNDEL = {
   nato(g) { disc(g, 1, '#e8ecef'); disc(g, 0.92, '#17367e'); g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const a = i * PI / 2, p = [Math.cos(a), Math.sin(a)], q = [-p[1], p[0]]; for (const s of [1, -1]) { g.fillStyle = s > 0 ? '#fff' : '#93a6d4'; g.beginPath(); g.moveTo(0, 0); g.lineTo(p[0] * 0.78, p[1] * 0.78); g.lineTo((p[0] + q[0] * s) * 0.14, (p[1] + q[1] * s) * 0.14); g.fill(); } } g.strokeStyle = '#fff'; g.lineWidth = 0.06; g.beginPath(); g.arc(0, 0, 0.5, 0, 7); g.stroke(); },
   fi(g) { disc(g, 1, '#1b4f9c'); disc(g, 0.72, '#f1f3f5'); }, dk(g) { disc(g, 1, '#c5203b'); disc(g, 0.7, '#f1f3f5'); disc(g, 0.42, '#c5203b'); g.fillStyle = '#f1f3f5'; },
   no(g) { disc(g, 1, '#b3202e'); disc(g, 0.72, '#f1f3f5'); disc(g, 0.44, '#1d3f7c'); }, pl(g) { g.fillStyle = '#c8102e'; g.fillRect(-1, -1, 2, 2); g.fillStyle = '#fff'; g.fillRect(-0.9, -0.9, 0.9, 0.9); g.fillRect(0, 0, 0.9, 0.9); g.fillStyle = '#c8102e'; g.fillRect(0, -0.9, 0.9, 0.9); g.fillRect(-0.9, 0, 0.9, 0.9); },
+  gb(g) { disc(g, 1, '#5b7ea3'); disc(g, 0.52, '#b98088'); }, fr(g) { disc(g, 1, '#c8d0d6'); disc(g, 0.93, '#b5343c'); disc(g, 0.66, '#f1f3f5'); disc(g, 0.36, '#23468f'); },
   ua(g) { disc(g, 1, '#ffd500'); disc(g, 0.68, '#1f5fbf'); }, ru(g) { g.fillStyle = '#e9ecef'; star(g, 0, 0, 1.12); g.fill(); g.fillStyle = '#27418c'; star(g, 0, 0, 1.0); g.fill(); g.fillStyle = '#c4222b'; star(g, 0, 0, 0.86); g.fill(); },
 };
 // base: upper side, under: lower side, camo: blotches, dark: radome and edges
@@ -27,6 +28,8 @@ export const SCHEMES = {
   flanker: { base: '#5a6d7d', under: '#8fb0c4', dark: '#c9ced0', blobs: ['#46586a', '#7b93a5'], hi: '#c9ced0' }, su35: { base: '#4a5359', under: '#8099a8', dark: '#3d4549', blobs: ['#5b666c'] },
   su34: { base: '#4d7282', under: '#93b8cb', dark: '#e0e3e4', blobs: ['#35525f', '#6f97a6'] }, felon: { base: '#7a858d', under: '#9dbdd0', dark: '#6b757c', splinter: ['#5c676f', '#939da4', '#4a545b'] },
   fulcrum: { base: '#7c878c', under: '#9db0ba', dark: '#d7dadb', blobs: ['#66757d', '#8a9890'] }, foxhound: { base: '#7d8388', under: '#959ca1', dark: '#5c6266' },
+  typhoon: { base: '#8b959b', under: '#949ea4', dark: '#7f898f', soft: 1 }, rafale: { base: '#6d767c', under: '#7d868c', dark: '#596267', soft: 1 },
+  su30: { base: '#6f8c9d', under: '#93b6c8', dark: '#d3d7d9', blobs: ['#4f6a7c', '#8aa6b3'], hi: '#d3d7d9' }, fencer: { base: '#8f999d', under: '#c7cccd', dark: '#e2e4e4', blobs: ['#7f8a8f'] }, backfire: { base: '#6d7a80', under: '#cfd3d4', dark: '#dcdfe0', blobs: ['#5f6c72'] },
   frogfoot: { base: '#8a8360', under: '#8fb3c6', dark: '#7a7455', blobs: ['#4e6040', '#6b5338', '#5f6f49'] }, bare: { base: '#a9aeb1', under: '#a3a8ab', dark: '#8f9497', metal: 1 }, white: { base: '#dcdfe0', under: '#d4d8da', dark: '#c3c7c9' },
   aew: { base: '#8e979d', under: '#9ea7ac', dark: '#7b848a' }, tanker: { base: '#7c858a', under: '#7c858a', dark: '#6b7378' }, drone: { base: '#c9ccca', under: '#c1c5c4', dark: '#a7abaa' }, dark: { base: '#34393d', under: '#3b4145', dark: '#2a2e31' },
 };

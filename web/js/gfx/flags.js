@@ -11,6 +11,7 @@ const draw = {
   fi(g, w, h) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#003580'; g.fillRect(w * 5 / 18, 0, w / 6, h); g.fillRect(0, h * 4 / 11, w, h * 3 / 11); },
   no(g, w, h) { g.fillStyle = '#ba0c2f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w * 6 / 22, 0, w * 4 / 22, h); g.fillRect(0, h * 6 / 16, w, h * 4 / 16); g.fillStyle = '#00205b'; g.fillRect(w * 7 / 22, 0, w * 2 / 22, h); g.fillRect(0, h * 7 / 16, w, h * 2 / 16); },
   dk(g, w, h) { g.fillStyle = '#c8102e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(w * 12 / 37, 0, w * 4 / 37, h); g.fillRect(0, h * 12 / 28, w, h * 4 / 28); },
+  fr(g, w, h) { ['#1c3f94', '#fff', '#d8232a'].forEach((c, i) => { g.fillStyle = c; g.fillRect(w * i / 3, 0, w / 3 + 1, h); }); }, gb(g, w, h) { draw.en(g, w, h); },
   pl(g, w, h) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#dc143c'; g.fillRect(0, h / 2, w, h / 2); },
   ukraine(g, w, h) { g.fillStyle = '#1f5fbf'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#ffd500'; g.fillRect(0, h / 2, w, h / 2); },
   nato(g, w, h) {
